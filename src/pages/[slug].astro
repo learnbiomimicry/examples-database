@@ -71,6 +71,15 @@ const cohorts = steps(OFFERS.practitioner.cohorts);
 const demo = EVENTS.demo;
 const pstory = e.industry ? practitionerProjects.projects?.[e.industry.slug] : null;
 const description = (e.summary || e.problem_statement || `Biomimicry example: ${e.title}`).slice(0, 300);
+// Search title: add the organism only while the whole title stays near 60 characters
+// (the layout adds " | Learn Biomimicry", 19 characters).
+const withOrganism = e.organism ? `${e.title}, inspired by ${e.organism}` : e.title;
+const pageTitle = withOrganism.length <= 45 ? withOrganism : e.title;
+const breadcrumbs = [
+  { name: "Biomimicry Examples", href: "/" },
+  ...(e.interest ? [{ name: e.interest.name, href: facetUrl("interest", e.interest.slug) }] : []),
+  { name: e.title, href: `/${e.slug}/` },
+];
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
@@ -80,19 +89,14 @@ const jsonLd = {
   ...(e.image ? { image: [e.image, e.image2].filter(Boolean) } : {}),
   ...(e.updated_at ? { dateModified: e.updated_at } : {}),
   ...(e.organism ? { about: e.organism } : {}),
-  ...(score != null ? {
-    review: {
-      "@type": "Review",
-      name: "Biomimicry Rating",
-      author: { "@type": "Organization", name: SITE.brand, url: SITE.home },
-      reviewRating: { "@type": "Rating", ratingValue: fmt(score), bestRating: "10", worstRating: "0" },
-      ...(criteria.length ? { reviewBody: criteria.map(([l, v]) => `${l}: ${fmt(v)} out of 6`).join(". ") + "." } : {}),
-    },
-  } : {}),
+  // The rating stays visible on the page. It is not marked up as a review: Google only
+  // accepts review markup on products, recipes and similar, not on articles.
+  author: { "@type": "Organization", name: SITE.brand, url: SITE.home },
+  mainEntityOfPage: `${SITE.url}/${e.slug}/`,
   publisher: { "@type": "Organization", name: SITE.brand, url: SITE.home },
 };
 ---
-<Base title={`${e.title}${e.organism ? `, inspired by ${e.organism}` : ""}`} description={description} image={e.image} jsonLd={jsonLd}>
+<Base title={pageTitle} description={description} image={e.image} jsonLd={jsonLd} breadcrumbs={breadcrumbs}>
   <main class="cs">
     <div class="container cs-wrap">
       <a class="crumb" href={back.href}><span aria-hidden="true">&larr;</span> {back.label}</a>

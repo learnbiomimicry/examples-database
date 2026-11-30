@@ -47,8 +47,21 @@ const jsonLd = {
   hasPart: v.items.slice(0, 50).map((e) => ({ "@type": "Article", headline: e.title, url: `${SITE.url}/${e.slug}/` })),
 };
 const items = [...v.items].sort((a, b) => (b.rating?.score ?? -1) - (a.rating?.score ?? -1));
+// Share image: the top-rated example on the page that has a picture.
+const shareImage = items.find((e) => e.image)?.image;
+const breadcrumbs = [
+  { name: "Biomimicry Examples", href: "/" },
+  { name: title.charAt(0).toUpperCase() + title.slice(1), href: facetUrl(key, v.slug) },
+];
+// A short, factual overview built from the examples themselves, so every filter page
+// says in words what it holds (thin pages with only cards rank poorly).
+const named = items.filter((e) => e.organism).slice(0, 5);
+const describe = (e) => `${e.title}${e.company && !/^various/i.test(e.company) ? ` by ${e.company}` : ""}, inspired by ${e.organism}`;
+const intro = named.length >= 2
+  ? `Examples on this page include ${named.slice(0, -1).map(describe).join("; ")}; and ${describe(named[named.length - 1])}. Each case study explains the function nature performs, the mechanism behind it and the design principle people took from it, so you can apply the same thinking to your own work.`
+  : null;
 ---
-<Base title={title} description={description} jsonLd={jsonLd}>
+<Base title={title} description={description} image={shareImage} jsonLd={jsonLd} breadcrumbs={breadcrumbs}>
   <main>
     <section class="f-hero">
       <div class="f-glow" aria-hidden="true"></div>
@@ -57,6 +70,7 @@ const items = [...v.items].sort((a, b) => (b.rating?.score ?? -1) - (a.rating?.s
         <p class="overline fade-up">{key === "level" ? LEVEL[v.slug]?.tag : FACETS[key].noun} &middot; {v.count} examples</p>
         <h1 class="fade-up-1">{heading[0]}<br /><em>{heading[1]}</em></h1>
         <p class="f-lead fade-up-2">{lead}</p>
+        {intro && <p class="f-lead f-intro fade-up-2">{intro}</p>}
       </div>
     </section>
     <section class="container f-body">
@@ -95,6 +109,7 @@ const items = [...v.items].sort((a, b) => (b.rating?.score ?? -1) - (a.rating?.s
   .f-hero h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); margin-bottom: 16px; }
   .f-hero h1 em { font-family: var(--font-sub); font-weight: 300; font-style: italic; color: var(--primary); }
   .f-lead { max-width: 40rem; color: var(--muted-foreground); font-size: 16px; }
+  .f-intro { margin-top: 12px; font-size: 15px; }
   .f-body { padding: 48px 16px 64px; }
   .f-more { margin-top: 56px; }
   .f-more .overline { margin-bottom: 12px; }

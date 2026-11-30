@@ -4,6 +4,7 @@ export const SITE = {
   brand: "Learn Biomimicry",
   url: "https://examples.learnbiomimicry.com",
   home: "https://www.learnbiomimicry.com",
+  ogImage: "/images/lists/all-time.jpg", // default share image for pages without their own
 };
 
 // Soft email gate on case study pages (see src/components/Gate.astro, functions/api/unlock.js).

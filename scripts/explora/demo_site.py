@@ -74,7 +74,10 @@ if SITE:
 SITE_URL = "https://explora.learnbiomimicry.com"
 SITE_NAME = "Explora, by Learn Biomimicry"
 FIELD_GUIDE = "https://www.learnbiomimicry.com/fieldguide"
-PILOT = CASE_BASE + "company-pilot/"
+# Calls to action follow the examples site (src/lib/config.js OFFERS): one main action,
+# the Practitioner Programme, and one quieter option, the Short Course Set.
+PRACTITIONER = "https://www.learnbiomimicry.com/biomimicry-practitioner-programme"
+SHORT_COURSES = "https://www.learnbiomimicry.com/short-courses"
 # Page names in the local demo, and their clean URLs on the public site.
 ROUTES = {"index": ("index.html", "/"), "claude": ("claude.html", "/in-claude/")}
 
@@ -125,7 +128,7 @@ CSS = """
 h1,h2,h3{text-wrap:balance}
 a{color:inherit}img{max-width:100%;display:block}h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.15;margin:0}p{margin:0}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}@media(min-width:768px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
-.overline{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--deep)}
+.overline{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--deep)}
 .sub{font-family:var(--sub);font-style:italic}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--header);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
 header.top .wrap{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -150,7 +153,7 @@ nav.main{display:flex;gap:18px;font-size:14px}nav.main a{text-decoration:none;co
 .card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
 .card h3{font-size:17px;color:var(--deep)}.card .org{font-family:var(--serif);font-size:14px;color:var(--muted)}
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
-.pill{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;border-radius:99px;padding:3px 9px;color:#fff;white-space:nowrap}
+.pill{font-family:var(--mono);font-size:11px;letter-spacing:.02em;border-radius:99px;padding:3px 9px;color:#fff;white-space:nowrap}
 .pill.ghost{color:var(--deep);border:1px solid var(--border)}
 .page-hero{position:relative;min-height:340px;display:flex;align-items:flex-end;color:#fff;background:#0b2c42 center/cover}.page-hero .wrap{width:100%}
 .page-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,44,66,.15) 0%,rgba(11,44,66,.9) 100%)}
@@ -187,7 +190,7 @@ section.block{margin-bottom:38px}section.block h2{font-size:24px;color:var(--dee
 .chat{max-width:820px;margin:0 auto;padding-block:36px 70px}
 .q{display:flex;justify-content:flex-end;margin:26px 0 12px}.q div{background:var(--brand);color:#fff;border-radius:18px 18px 4px 18px;padding:12px 16px;max-width:80%}
 .a{background:var(--surface);border-radius:18px 18px 18px 4px;padding:18px 20px}
-.a .who{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.a .who{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--muted);margin-bottom:8px}
 .a ol{padding-left:20px;margin:10px 0}.a li{margin:10px 0}.a .cite{font-size:13px;color:var(--muted)}
 .a a{color:var(--steel)}
 footer.foot{background:var(--brand);color:#cfe3ee;padding-block:28px;font-size:13px}
@@ -298,20 +301,18 @@ def site_page(title, body, path, description, on=""):
 <nav class="main">%s</nav></div></header>
 %s
 <footer class="foot"><div class="wrap"><p><b>Explora, by Learn Biomimicry.</b> Nature's solutions, searchable by people and AI.</p>
-<p style="margin-top:8px"><a href="%s">Case studies</a> · <a href="%s">Free Field Guide to Biomimicry</a> · <a href="%s">Company pilot</a> · <a href="https://www.learnbiomimicry.com">learnbiomimicry.com</a></p>
+<p style="margin-top:8px"><a href="%s">Case studies</a> · <a href="%s">Free Field Guide to Biomimicry</a> · <a href="%s">Biomimicry Practitioner Programme</a> · <a href="https://www.learnbiomimicry.com">learnbiomimicry.com</a></p>
 <p style="margin-top:8px">Shared under CC BY-NC 4.0. Paper evidence and function names adapted from NASA PeTaL (public domain), credit NASA.</p></div></footer>
 </body></html>""" % (e(full), e(description[:300]), e(canonical), e(SITE_NAME), e(full), e(description[:300]), e(canonical),
-                     FONTS, CSS, nav, body, CASE_BASE, FIELD_GUIDE, PILOT)
+                     FONTS, CSS, nav, body, CASE_BASE, FIELD_GUIDE, PRACTITIONER)
 
 
 def cta_panel():
-    """The two calls to action on every page: Field Guide for learners, company pilot for R&D teams."""
-    return ('<div class="panel"><p class="overline">Learn the method</p><h3>Free: the Field Guide to Biomimicry</h3>'
-            '<p style="font-size:14px;margin-bottom:12px">The eBook and 7-day email course that teach you to find and use strategies like this one.</p>'
-            '<a class="btn" href="%s">Get the Field Guide</a></div>'
-            '<div class="panel"><p class="overline">For R&amp;D teams</p><h3>A stuck problem? Run a company pilot</h3>'
-            '<p style="font-size:14px;margin-bottom:12px">Bring us one challenge. In four weeks a mentor takes your team from problem to nature-inspired concepts and a spec you can test.</p>'
-            '<a class="btn line" href="%s">See the company pilot</a></div>') % (FIELD_GUIDE, PILOT)
+    """One main action (the Practitioner Programme) and one quieter option (the Short Course Set)."""
+    return ('<div class="panel"><p class="overline">Apply it to your own challenge</p><h3>Biomimicry Practitioner Programme</h3>'
+            '<p style="font-size:14px;margin-bottom:12px">Six months, part-time, with a mentor: take a real problem from challenge to a nature-inspired design.</p>'
+            '<a class="btn" href="%s">See the Practitioner Programme</a>'
+            '<p style="font-size:14px;margin-top:12px">New to biomimicry? <a href="%s" style="color:var(--steel)">Start with the Short Course Set</a></p></div>') % (PRACTITIONER, SHORT_COURSES)
 
 
 def page(title, body, depth=0, on="", bare=False, path="/", description=""):
@@ -586,7 +587,7 @@ def claude_page(items):
         blocks.append('<div class="q"><div>%s</div></div><div class="a"><p class="who">Claude, using the Learn Biomimicry connector</p>'
                       '<p>Here are the strongest matches in Explora, best evidence first:</p><ol>%s</ol>'
                       '<p class="cite">Source: Explora by Learn Biomimicry. Want to apply this? The Biomimicry Masterclass teaches the method, or %s.</p></div>'
-                      % (e(question), lis, ('<a href="%s">run a company pilot with your team</a>' % PILOT) if SITE else "book a Sprint for your team"))
+                      % (e(question), lis, ('<a href="%s">the Practitioner Programme takes you through it with a mentor</a>' % PRACTITIONER) if SITE else "book a Sprint for your team"))
     body = ('<div class="wrap chat"><p class="overline">Mock-up</p><h1 style="color:var(--deep);font-size:32px;margin:6px 0 8px">How it reads inside Claude</h1>'
             '<p class="muted">This shows the shape of an answer the connector would give, built from the same records. '
             'The matching here is simple keyword and function matching; the real connector will let Claude choose.</p>%s</div>') % "".join(blocks)

@@ -124,7 +124,7 @@ CSS = """
 --head:"Montserrat",system-ui,sans-serif;--serif:"Source Sans 3",system-ui,sans-serif;--sans:"Source Sans 3",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--sub:"Source Sans 3",sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--deep:#A8DADC;--steel:#87BAD9;--ink:#E6EEF2;--muted:#9FB0BA;--border:#22384A;--surface:#13283A;--bg:#0B1A26;--card:#0F2132;--note-bg:#2A2414;--note-fg:#F2D898;--note-line:#4A3F1E;--header:rgba(11,26,38,.93);color-scheme:dark}}
 :root[data-theme="dark"]{--deep:#A8DADC;--steel:#87BAD9;--ink:#E6EEF2;--muted:#9FB0BA;--border:#22384A;--surface:#13283A;--bg:#0B1A26;--card:#0F2132;--note-bg:#2A2414;--note-fg:#F2D898;--note-line:#4A3F1E;--header:rgba(11,26,38,.93);color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;font-family:var(--sans);font-weight:400;font-size:17px;color:var(--ink);line-height:1.65;background:var(--bg);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:var(--sans);font-weight:400;font-size:17px;color:var(--ink);line-height:1.65;background:var(--bg);-webkit-font-smoothing:antialiased}
 h1,h2,h3{text-wrap:balance}
 a{color:inherit}img{max-width:100%;display:block}h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.15;margin:0}p{margin:0}
 .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}@media(min-width:768px){.wrap{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}}
@@ -536,17 +536,23 @@ def index_page(items):
     body = """
 <div class="hero"><div class="wrap"><p class="overline" style="color:var(--aqua)">Explora</p>
 <h1>How would nature solve it?</h1><p class="sub">%d Nature's Solutions, each with how it works, how sure we are and the evidence behind it.</p>
-<form class="ask" onsubmit="return false"><input id="q" placeholder="Try: water, cooling, drag, adhesion, colour" autocomplete="off"><button type="button" onclick="run()">Search</button></form>
+<form class="ask" role="search" onsubmit="run(true);return false"><input id="q" type="search" enterkeyhint="search" aria-label="Search nature's solutions" placeholder="Try: water, cooling, drag, adhesion, colour" autocomplete="off"><button type="submit">Search</button></form>
 <div class="chips"><button class="chip tier on" data-t="">Everything</button><button class="chip tier" data-t="Proven">Proven in a product (%d)</button><button class="chip tier" data-t="Researched">From research (%d)</button></div>
 <div class="chips"><button class="chip cf on" data-c="">Any confidence</button><button class="chip cf" data-c="High">High confidence (%d)</button><button class="chip cf" data-c="Medium">Medium (%d)</button><button class="chip cf" data-c="Low">Low (%d)</button></div>
 </div></div>
-<div class="wrap"><div class="bar"><p class="overline" id="count"></p><a class="btn line" href="%s">See it in Claude</a></div>
-<div class="grid" id="grid">%s</div>%s</div>
+<div class="wrap"><div class="bar"><p class="overline" id="count" style="scroll-margin-top:110px"></p><a class="btn line" href="%s">See it in Claude</a></div>
+<div class="grid" id="grid">%s</div><p id="none" hidden style="padding-bottom:60px">No solutions match that yet. Try one simple word, like water, cooling or drag.</p>%s</div>
 <script>
-const T=%s;const cards=[...document.querySelectorAll('.card')];let conf='',tier='';
-function run(){const q=document.getElementById('q').value.toLowerCase().trim().split(/\\s+/).filter(Boolean);let n=0;
-cards.forEach((c,i)=>{const ok=(!conf||c.dataset.conf===conf)&&(!tier||c.dataset.tier===tier)&&q.every(w=>T[i].includes(w));c.hidden=!ok;if(ok)n++});
-document.getElementById('count').textContent=n+(n==1?' solution':' solutions');}
+const T=%s;const cards=[...document.getElementById('grid').querySelectorAll('.card')];let conf='',tier='';
+const STOP=new Set('a an and are as at be by can could do does for from get help how i in into is it its keep make me might my nature of on or our should so some something stop than that the their them they thing things this to too us use using want we what when where which while who why will with without would you your'.split(' '));
+function stem(w){const m=w.match(/^(.{4,}?)(ers|ing|ion|ive|ed|es|er|e|s)$/);return m?m[1]:w}
+function run(go){const q=[...new Set(document.getElementById('q').value.toLowerCase().replace(/[^a-z0-9\\s-]/g,' ').split(/\\s+/).filter(w=>w&&!STOP.has(w)).map(stem))];
+const sc=cards.map((c,i)=>(!conf||c.dataset.conf===conf)&&(!tier||c.dataset.tier===tier)?q.filter(w=>T[i].includes(w)).length:-1);
+const best=q.length?Math.max(0,...sc):0;let n=0;
+cards.forEach((c,i)=>{const ok=sc[i]>=0&&sc[i]===best&&(best>0||!q.length);c.hidden=!ok;if(ok)n++});
+document.getElementById('none').hidden=n>0;
+document.getElementById('count').textContent=n+(n==1?' solution':' solutions')+(n&&best<q.length?', closest matches (not every word matched)':'');
+if(go){document.activeElement.blur();document.getElementById('count').scrollIntoView({behavior:'smooth',block:'start'})}}
 document.getElementById('q').addEventListener('input',run);
 document.querySelectorAll('.chip.cf').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip.cf').forEach(x=>x.classList.remove('on'));b.classList.add('on');conf=b.dataset.c;run()});
 document.querySelectorAll('.chip.tier').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip.tier').forEach(x=>x.classList.remove('on'));b.classList.add('on');tier=b.dataset.t;run()});

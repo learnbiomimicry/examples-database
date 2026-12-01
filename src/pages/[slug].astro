@@ -9,6 +9,7 @@ import { getExamples, facetUrl, paragraphs, slugify } from "../lib/data.js";
 import { SITE, CTA, OFFERS, EVENTS, BETA } from "../lib/config.js";
 import { win, steps } from "../lib/timely.js";
 import practitionerProjects from "../data/practitioner-projects.json";
+import extrasFile from "../data/case-study-extras.json";
 
 export async function getStaticPaths() {
   const examples = await getExamples();
@@ -35,6 +36,12 @@ const tags = [
 ];
 
 const has = (v) => v != null && String(v).trim() !== "";
+// Optional extras from src/data/case-study-extras.json: a video and a website link.
+const extras = extrasFile[e.slug] ?? {};
+const ytId = (u) => String(u ?? "").match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/)?.[1] ?? null;
+const video = extras.video && ytId(extras.video.url) ? { ...extras.video, id: ytId(extras.video.url) } : null;
+const website = /^https?:\/\//.test(extras.website ?? "") ? { href: extras.website, label: extras.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") } : null;
+
 const glance = [
   e.company && { label: "Company", value: e.company, serif: true },
   e.organism && { label: "Inspired by", value: e.organism, serif: true, accent: true },
@@ -42,6 +49,7 @@ const glance = [
   e.adaptation_emulated && { label: "Adaptation emulated", value: e.adaptation_emulated },
   e.products && { label: "Products", value: e.products },
   e.industry && { label: "Industry", value: e.industry.name },
+  website && { label: "Website", value: website.label, href: website.href },
   e.location && { label: "Where", value: e.location },
 ].filter((g) => g && has(g.value));
 
@@ -116,6 +124,7 @@ const jsonLd = {
         {e.organism && <p class="inspired">Inspired by: <em>{e.organism}</em></p>}
         <h1>{e.title}</h1>
         {e.company && <p class="company">{e.company}</p>}
+        {website && <p class="site-link"><a href={website.href} target="_blank" rel="noopener" data-track="case-study-website">Visit {website.label} <span aria-hidden="true">&#8599;</span></a></p>}
       </div>
 
       <div class="divider"></div>
@@ -147,6 +156,17 @@ const jsonLd = {
               </>
             )}
           </section>
+
+          {video && (
+            <section class="video">
+              <p class="mono-label">Watch</p>
+              <button type="button" class="video-frame" data-video={video.id} data-title={video.title} data-track="case-study-video" aria-label={`Play video: ${video.title}`}>
+                <img src={`https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" width="480" height="360" />
+                <span class="video-play" aria-hidden="true"></span>
+              </button>
+              <p class="video-cap">{video.title}{video.by && <> &middot; {video.by}</>} &middot; <a href={video.url} target="_blank" rel="noopener">Watch on YouTube</a></p>
+            </section>
+          )}
 
           <Gate slug={e.slug} total={all.length} />
 
@@ -222,7 +242,7 @@ const jsonLd = {
                   {glance.map((g) => (
                     <div>
                       <p class="g-label">{g.label}</p>
-                      <p class:list={["g-value", { serif: g.serif, accent: g.accent }]}>{g.value}</p>
+                      <p class:list={["g-value", { serif: g.serif, accent: g.accent }]}>{g.href ? <a href={g.href} target="_blank" rel="noopener" data-track="case-study-glance-website">{g.value}</a> : g.value}</p>
                     </div>
                   ))}
                 </div>
@@ -292,6 +312,23 @@ const jsonLd = {
   const storyEl = document.querySelector("[data-story]");
   btn?.addEventListener("click", () => { storyEl.classList.add("is-open"); btn.hidden = true; });
 
+  // Video: show the thumbnail first and load YouTube (privacy-enhanced mode) only on click.
+  document.querySelectorAll<HTMLButtonElement>("[data-video]").forEach((v) => {
+    v.addEventListener("click", () => {
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${v.dataset.video}?autoplay=1&rel=0`;
+      f.title = v.dataset.title || "Video";
+      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      f.allowFullscreen = true;
+      const box = document.createElement("div");
+      box.className = "video-frame";
+      box.append(f);
+      // Carry Astro's scoped-style marker so the frame keeps its styling.
+      for (const at of v.getAttributeNames()) if (at.startsWith("data-astro-cid")) { box.setAttribute(at, ""); f.setAttribute(at, ""); }
+      setTimeout(() => v.replaceWith(box)); // after the click has been counted
+    }, { once: true });
+  });
+
 </script>
 
 <style>
@@ -342,6 +379,19 @@ const jsonLd = {
   .story-full { display: none; }
   .story-full.is-open { display: block; animation: fadeUp .6s var(--ease) both; }
   .story-full p + p { margin-top: 20px; }
+  .site-link { margin-top: 6px; font-size: 14px; }
+  .site-link a { color: var(--lb-deep); text-underline-offset: 4px; }
+  .video { margin-top: 32px; }
+  .video .mono-label { margin-bottom: 12px; }
+  .video-frame { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #000; cursor: pointer; }
+  .video-frame img { width: 100%; height: 100%; object-fit: cover; opacity: .9; transition: opacity .2s; }
+  .video-frame:hover img { opacity: 1; }
+  .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video-play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: rgba(10,69,100,0.88); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .video-play::after { content: ""; position: absolute; left: 29px; top: 22px; border-style: solid; border-width: 14px 0 14px 22px; border-color: transparent transparent transparent #fff; }
+  .video-cap { margin-top: 8px; font-size: 13px; color: rgba(35,31,32,0.65); }
+  .video-cap a { color: inherit; }
+  .g-value a { color: inherit; text-underline-offset: 3px; }
   .read-more { border: 0; background: none; padding: 0; color: rgba(35,31,32,0.7); text-decoration: underline; text-underline-offset: 4px; font-size: 14px; }
   .read-more:hover { color: var(--foreground); }
 

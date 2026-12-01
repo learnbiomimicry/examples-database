@@ -1,0 +1,7 @@
+{
+  "_readme": "Extras for case study pages, keyed by slug. video: a YouTube link and its title (shown as a click-to-play player under the story). website: the company or project site (shown under the company name and in At a glance).",
+  "self-healing-bioconcrete": {
+    "video": { "url": "https://www.youtube.com/watch?v=H7frDSx9js8", "title": "Using bacteria to make self-healing concrete", "by": "Microbiology Society" },
+    "website": "https://basiliskconcrete.com/"
+  }
+}

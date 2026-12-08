@@ -88,6 +88,36 @@ export const EVENTS = {
 
 export const TOOLS = {
   explora: { name: "Explora", href: "https://explora.network" },
+  solutions: { name: "Nature's Solutions", href: "https://explora.learnbiomimicry.com/" },
+};
+
+// Explora: Biomimicry for Claude, the hosted connector (repo learnbiomimicry/explora-connector).
+// The landing page is /biomimicry-for-claude/. Change the link here only.
+export const CLAUDE = {
+  name: "Explora: Biomimicry for Claude",
+  url: "https://connect.learnbiomimicry.com/mcp",
+  page: "/biomimicry-for-claude/",
+  connectors: "https://claude.ai/customize/connectors",
+  orgConnectors: "https://claude.ai/admin-settings/connectors",
+  help: "https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp",
+};
+
+// Ratings shown on learnbiomimicry.com (checked 8 December 2026). Shown in the programmes band
+// and, as fixed text, in the Courses menu of src/shared/site-header.html: change both together.
+// count: null shows the rating without a count (the programme pages give no count yet).
+export const REVIEWS = {
+  href: "https://www.learnbiomimicry.com/reviews",
+  shortCourses: {
+    rating: 4.5,
+    courses: [
+      { name: "Introduction to Biomimicry", rating: 4.5, count: 227 },
+      { name: "Biomimicry Life's Principles", rating: 4.5, count: 272 },
+      { name: "Biomimicry Masterclass", rating: 4.6, count: 247 },
+    ],
+    quote: null,
+  },
+  practitioner: { rating: 4.7, count: null, label: "Learner satisfaction rating" },
+  educator: { rating: 4.7, count: null, label: "Learner satisfaction rating" },
 };
 
 export const BETA = {

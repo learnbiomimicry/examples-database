@@ -6,7 +6,7 @@ import Base from "../layouts/Base.astro";
 import Card from "../components/Card.astro";
 import Gate from "../components/Gate.astro";
 import { getExamples, facetUrl, paragraphs, slugify } from "../lib/data.js";
-import { SITE, CTA, OFFERS, EVENTS, BETA } from "../lib/config.js";
+import { SITE, CTA, OFFERS, EVENTS, BETA, CLAUDE } from "../lib/config.js";
 import { win, steps } from "../lib/timely.js";
 import practitionerProjects from "../data/practitioner-projects.json";
 import extrasFile from "../data/case-study-extras.json";
@@ -200,7 +200,7 @@ const jsonLd = {
                   ))}
                 </ol>
                 <p class="prompts-more">
-                  Asking questions like these is the core skill of biomimicry. Learn it in the <a href={OFFERS.shortCourses.href} data-track="case-study-prompts-short-courses">Short Course Set</a>, or apply it to your own project in the <a href={OFFERS.practitioner.href} data-track="case-study-prompts-practitioner">Practitioner Programme</a>.<span {...win(null, demo.end)}> Want to explore questions like these with AI? Join the free <a href={demo.register} data-track="case-study-prompts-demo">{demo.name} live demo</a> on {demo.short}.</span>
+                  Asking questions like these is the core skill of biomimicry. Learn it in the <a href={OFFERS.shortCourses.href} data-track="case-study-prompts-short-courses">Short Course Set</a>, or apply it to your own project in the <a href={OFFERS.practitioner.href} data-track="case-study-prompts-practitioner">Practitioner Programme</a>.<span {...win(null, demo.end)}> Want to explore questions like these with AI? Join the free <a href={demo.register} data-track="case-study-prompts-demo">{demo.name} live demo</a> on {demo.short}.</span> Or try it now: <a href={CLAUDE.page} data-track="case-study-prompts-claude">add Explora to Claude</a> and ask it how nature would solve your own challenge.
                 </p>
               </section>
             </>
@@ -278,12 +278,14 @@ const jsonLd = {
               <p class="side-text">See how to use Claude to find nature's solutions to real design challenges, live.</p>
               <a class="side-btn" href={demo.register} data-track="demo-box">Save my seat</a>
               <a class="demo-members" href={demo.members} data-track="demo-box-members">Already in our community? Go straight to the event</a>
+              <a class="demo-members" href={CLAUDE.page} data-track="demo-box-claude">Or try it now: add Explora to Claude</a>
             </div>
 
             <div class="side-block last" {...win(demo.end, null)}>
               <p class="side-title">Ready to apply this?</p>
               <p class="side-text">Learn to find and use strategies like this with the free Field Guide to Biomimicry.</p>
               <a class="side-btn" href={CTA.fieldGuide.href} data-track="field-guide-box">Get the free Field Guide</a>
+              <a class="demo-members" href={CLAUDE.page} data-track="field-guide-box-claude">Or explore it with Claude: add Explora</a>
             </div>
           </div>
         </aside>

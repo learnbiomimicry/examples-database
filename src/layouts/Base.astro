@@ -3,7 +3,8 @@ import { SITE, CTA, OFFERS, EVENTS, TOOLS, BETA, ANALYTICS } from "../lib/config
 import { win } from "../lib/timely.js";
 import AnnouncementBar from "../components/AnnouncementBar.astro";
 import ProgrammesBand from "../components/ProgrammesBand.astro";
-const { title, description, image, jsonLd, breadcrumbs, noindex = false } = Astro.props;
+import SiteHeader from "../components/SiteHeader.astro";
+const { title, description, image, jsonLd, breadcrumbs, noindex = false, active = "examples" } = Astro.props;
 // Search results show about 155 characters, so cut longer descriptions at a word break.
 const metaDescription = description && description.length > 158
   ? description.slice(0, 155).replace(/\s+\S*$/, "").replace(/[,;:.\s]+$/, "") + "…"
@@ -55,21 +56,7 @@ const path = Astro.url.pathname;
   </head>
   <body>
     <AnnouncementBar />
-    <header class="site-header">
-      <div class="container header-row">
-        <a class="wordmark" href="/" aria-label="Learn Biomimicry Examples, home">
-          <img class="wm-logo" src="/images/logo.png" alt="Learn Biomimicry" width="149" height="32" /><span class="wm-tag">Examples</span>
-        </a>
-        <span class="beta" title="This site is new. Tell us what you think.">Beta</span>
-        <nav aria-label="Main">
-          <a href="/" aria-current={path === "/" ? "page" : undefined}>All examples</a>
-          <a href="/level/form/" aria-current={path.startsWith("/level/form") ? "page" : undefined}>Form</a>
-          <a href="/level/process/" aria-current={path.startsWith("/level/process") ? "page" : undefined}>Process</a>
-          <a href="/level/system/" aria-current={path.startsWith("/level/system") ? "page" : undefined}>System</a>
-          <a class="nav-cta" href={CTA.fieldGuide.href} data-track="nav-field-guide">Free Field Guide</a>
-        </nav>
-      </div>
-    </header>
+    <SiteHeader active={active} />
     <slot />
     <ProgrammesBand />
     <footer class="site-footer">
@@ -94,8 +81,10 @@ const path = Astro.url.pathname;
         </div>
         <div>
           <p class="overline">Tools</p>
-          <p><a href={TOOLS.explora.href} data-track="footer-explora">{TOOLS.explora.name}</a></p>
           <p><a href="/">Biomimicry Examples Database</a></p>
+          <p><a href={TOOLS.solutions.href} data-track="footer-solutions">{TOOLS.solutions.name}</a></p>
+          <p><a href="/biomimicry-for-claude/" data-track="footer-claude-page">Biomimicry for Claude</a></p>
+          <p><a href={TOOLS.explora.href} data-track="footer-explora">{TOOLS.explora.name}</a></p>
         </div>
       </div>
     </footer>
@@ -160,21 +149,9 @@ const path = Astro.url.pathname;
   .muted { color: var(--muted-foreground); }
   .rule { height: 1px; background: var(--border); }
 
-  /* Header (Explora: 64px sticky, blurred) */
-  .site-header { position: sticky; top: 0; z-index: 50; height: 64px; background: rgba(255,255,255,0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
-  .header-row { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  /* Header: src/shared/site-header.css (shared with explora.learnbiomimicry.com) */
   .wm-logo { display: block; height: 32px; width: auto; }
   .wordmark { display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--lb-charcoal); line-height: 1; white-space: nowrap; }
-  .wm-tag { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.03em; color: var(--primary); margin-left: 8px; padding: 3px 8px; border: 1px solid rgba(10,69,100,0.25); border-radius: 999px; }
-  .beta { margin-right: auto; margin-left: -6px; font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: #fff; background: var(--lb-coral); padding: 2px 8px; border-radius: 999px; line-height: 1.5; }
-  nav { display: flex; align-items: center; gap: 22px; font-size: 14px; font-weight: 400; }
-  nav a { text-decoration: none; color: var(--muted-foreground); transition: color .2s; }
-  nav a:hover, nav a[aria-current="page"] { color: var(--primary); }
-  .nav-cta { color: var(--primary) !important; border: 1.5px solid rgba(10,69,100,0.3); padding: 6px 14px; border-radius: 999px; font-weight: 500; }
-  .nav-cta:hover { border-color: var(--primary); }
-  .nav-cta { white-space: nowrap; }
-  @media (max-width: 420px) { .nav-cta { font-size: 13px; padding: 5px 11px; } .wm-logo { height: 28px; } }
-  @media (max-width: 860px) { nav a:not(.nav-cta) { display: none; } .wm-tag { display: none; } }
 
   /* Footer */
   .site-footer { background: var(--lb-deep); color: rgba(255,255,255,0.8); padding: 56px 0; margin-top: 0; font-size: 14px; }

@@ -1,0 +1,67 @@
+<!-- Shared header for examples.learnbiomimicry.com and explora.learnbiomimicry.com.
+     Both sites read this one file: Astro (src/components/SiteHeader.astro) and
+     scripts/explora/demo_site.py. Change it here and both headers change.
+     Placeholders: {{LOGO}} {{BADGE}} {{ON_EXAMPLES}} {{ON_SOLUTIONS}} {{ON_CLAUDE}}
+     Ratings in the Courses menu come from learnbiomimicry.com (8 December 2026); keep them
+     in step with REVIEWS in src/lib/config.js. -->
+<header class="lbh" data-lbh>
+  <div class="lbh-row">
+    <a class="lbh-brand" href="/" aria-label="Home"><img src="{{LOGO}}" alt="Learn Biomimicry" width="149" height="32" /></a>{{BADGE}}
+    <nav class="lbh-switch" aria-label="Biomimicry libraries">
+      <a href="https://examples.learnbiomimicry.com/" {{ON_EXAMPLES}} data-track="nav-examples"><span class="lbh-dot lbh-dot-ex"></span>Examples</a>
+      <a href="https://explora.learnbiomimicry.com/" {{ON_SOLUTIONS}} data-track="nav-solutions"><span class="lbh-dot lbh-dot-ns"></span>Nature's Solutions</a>
+    </nav>
+    <nav class="lbh-links" aria-label="Main">
+      <a class="lbh-link" href="https://examples.learnbiomimicry.com/biomimicry-for-claude/" {{ON_CLAUDE}} data-track="nav-claude-page">Biomimicry for Claude</a>
+      <div class="lbh-dd" data-lbh-dd>
+        <button type="button" class="lbh-link lbh-dd-btn" aria-expanded="false" aria-controls="lbh-courses">Courses<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="lbh-menu" id="lbh-courses">
+          <div class="lbh-col">
+            <p class="lbh-h">Self-paced short courses</p>
+            <a class="lbh-item lbh-feature" href="https://www.learnbiomimicry.com/short-courses" data-track="nav-courses-short-course-set"><b>Biomimicry Short Course Set</b><span>All three courses, start anytime</span><i>&#9733; 4.5 &middot; 746 reviews</i></a>
+            <a class="lbh-item" href="https://www.learnbiomimicry.com/short-courses" data-track="nav-courses-introduction"><b>Introduction to Biomimicry</b><i>&#9733; 4.5 &middot; 227 reviews</i></a>
+            <a class="lbh-item" href="https://www.learnbiomimicry.com/short-courses" data-track="nav-courses-lifes-principles"><b>Biomimicry Life's Principles</b><i>&#9733; 4.5 &middot; 272 reviews</i></a>
+            <a class="lbh-item" href="https://www.learnbiomimicry.com/short-courses" data-track="nav-courses-masterclass"><b>Biomimicry Masterclass</b><i>&#9733; 4.6 &middot; 247 reviews</i></a>
+          </div>
+          <div class="lbh-col">
+            <p class="lbh-h">Programmes with mentors</p>
+            <a class="lbh-item" href="https://www.learnbiomimicry.com/biomimicry-practitioner-programme" data-track="nav-courses-practitioner"><b>Biomimicry Practitioner Programme</b><span>Six months, a real challenge from your work</span><i>&#9733; 4.7 learner rating</i></a>
+            <a class="lbh-item" href="https://www.learnbiomimicry.com/biomimicry-educator-programme" data-track="nav-courses-educator"><b>Biomimicry Educator Programme</b><span>Six months, for teachers and trainers</span><i>&#9733; 4.7 learner rating</i></a>
+            <a class="lbh-item" href="https://www.learnbiomimicry.com/biomimicry-sprints" data-track="nav-courses-sprints"><b>Biomimicry Sprints</b><span>Take one challenge from idea to concept</span></a>
+            <a class="lbh-item" href="https://www.learnbiomimicry.com/biophilic-design" data-track="nav-courses-biophilic"><b>Biophilic Design</b><span>Design spaces that (re)connect people with nature</span></a>
+          </div>
+          <div class="lbh-col lbh-col-free">
+            <p class="lbh-h">Free</p>
+            <a class="lbh-item" href="https://www.learnbiomimicry.com/fieldguide" data-track="nav-courses-field-guide"><b>A Field Guide to Biomimicry</b><span>eBook and seven-day email course</span></a>
+            <a class="lbh-item" href="https://examples.learnbiomimicry.com/biomimicry-for-claude/" data-track="nav-courses-claude"><b>Biomimicry for Claude</b><span>Find a problem worth solving, with Claude</span></a>
+            <a class="lbh-all" href="https://www.learnbiomimicry.com/reviews" data-track="nav-courses-reviews">Read learner reviews &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <a class="lbh-cta" href="https://examples.learnbiomimicry.com/biomimicry-for-claude/#add" data-track="nav-add-to-claude"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to Claude</a>
+    <button type="button" class="lbh-burger" aria-expanded="false" aria-controls="lbh-mobile" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+  <div class="lbh-mobile" id="lbh-mobile" hidden>
+    <a href="https://examples.learnbiomimicry.com/" {{ON_EXAMPLES}}>Examples</a>
+    <a href="https://explora.learnbiomimicry.com/" {{ON_SOLUTIONS}}>Nature's Solutions</a>
+    <a href="https://examples.learnbiomimicry.com/biomimicry-for-claude/" {{ON_CLAUDE}}>Biomimicry for Claude</a>
+    <p class="lbh-h">Courses</p>
+    <a href="https://www.learnbiomimicry.com/short-courses">Biomimicry Short Course Set <i>&#9733; 4.5</i></a>
+    <a href="https://www.learnbiomimicry.com/biomimicry-practitioner-programme">Biomimicry Practitioner Programme <i>&#9733; 4.7</i></a>
+    <a href="https://www.learnbiomimicry.com/biomimicry-educator-programme">Biomimicry Educator Programme <i>&#9733; 4.7</i></a>
+    <a href="https://www.learnbiomimicry.com/biomimicry-sprints">Biomimicry Sprints</a>
+    <a href="https://www.learnbiomimicry.com/biophilic-design">Biophilic Design</a>
+    <a href="https://www.learnbiomimicry.com/fieldguide">A Field Guide to Biomimicry (free)</a>
+    <a class="lbh-mobile-cta" href="https://examples.learnbiomimicry.com/biomimicry-for-claude/#add" data-track="nav-mobile-add-to-claude">Add Explora to Claude</a>
+  </div>
+</header>
+<script>
+(function(){var h=document.querySelector("[data-lbh]");if(!h||h.dataset.ready)return;h.dataset.ready="1";
+var dd=h.querySelector("[data-lbh-dd]"),btn=dd.querySelector("button"),burger=h.querySelector(".lbh-burger"),mob=h.querySelector(".lbh-mobile");
+function set(open){dd.classList.toggle("is-open",open);btn.setAttribute("aria-expanded",String(open))}
+btn.addEventListener("click",function(e){e.stopPropagation();set(!dd.classList.contains("is-open"))});
+document.addEventListener("click",function(e){if(!dd.contains(e.target))set(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){set(false);mob.hidden=true;burger.setAttribute("aria-expanded","false")}});
+burger.addEventListener("click",function(){var o=mob.hidden;mob.hidden=!o;burger.setAttribute("aria-expanded",String(o))});})();
+</script>

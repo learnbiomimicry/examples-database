@@ -47,7 +47,11 @@ The site only changes when it rebuilds. To rebuild automatically:
 | Example page layout | `src/pages/[slug].astro` |
 | Filter landing pages | `src/pages/[facet]/[value].astro` |
 | Home page and filters | `src/pages/index.astro` |
-| Header, footer, brand styles | `src/layouts/Base.astro` |
+| Header (shared with explora.learnbiomimicry.com) and Courses menu | `src/shared/site-header.html`, `src/shared/site-header.css` |
+| Biomimicry for Claude landing page | `src/pages/biomimicry-for-claude.astro` (connector link: `CLAUDE` in `src/lib/config.js`) |
+| Course ratings in the programmes band | `REVIEWS` in `src/lib/config.js` (and the Courses menu text) |
+| Story and featured list photos (720 x 960, no text) | `public/images/stories/`, `public/images/lists/` |
+| Footer, brand styles | `src/layouts/Base.astro` |
 
 ## Email gate
 

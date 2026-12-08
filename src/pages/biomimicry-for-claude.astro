@@ -1,0 +1,282 @@
+---
+// Biomimicry for Claude: what the Explora connector does and how to add it.
+// This page owns the search "biomimicry for Claude" (URL, title, H1, first sentence).
+// Copy started from docs/website-copy.md (section 2), trimmed to what the connector does today.
+// Install steps follow Claude's help page (CLAUDE.help in src/lib/config.js), checked 8 December 2026.
+import Base from "../layouts/Base.astro";
+import { CLAUDE, EVENTS, SITE } from "../lib/config.js";
+import { win } from "../lib/timely.js";
+import { getExamples } from "../lib/data.js";
+
+const examples = await getExamples();
+const demo = EVENTS.demo;
+
+const PROMPTS = [
+  "biomimicry",
+  "I'm looking for a biomimicry challenge worth working on. Can you help me find one?",
+  "I teach design. Help me find a biomimicry project my students could take on this term.",
+  "Which organisms keep surfaces clean without water? Show me real products that use them.",
+  "How might nature help us cool a building without air conditioning?",
+];
+
+const FAQ = [
+  ["Is it free?", "Yes. Adding Explora to Claude and using it is free. You need a Claude account; the free Claude plan can add one custom connector, and paid plans can add more."],
+  ["Which Claude plans does it work on?", "Free, Pro and Max plans can add it themselves in a couple of minutes. On a Team or Enterprise plan, an owner of your organisation adds it once, then everyone can connect with their own account."],
+  ["Does it work on my phone?", "Yes. Add it once on the web or in the desktop app, and it is there in the Claude app on your phone too, with your board saved."],
+  ["What does it save about me?", "When you connect, you sign in with your name and email so your problem board and Project Card are saved and you can come back to them. You can choose whether to get our newsletter."],
+  ["Will Claude read my old chats?", "Only if you say yes. Explora asks first whether it may look through your past chats for problems you've mentioned, and you can skip that and start fresh."],
+  ["Where do the examples come from?", `From the ${examples.length} real biomimicry examples in this library, each traced from the organism to the design principle behind it, and from our checked nature's solutions at explora.learnbiomimicry.com.`],
+  ["Does it work with other AI tools?", "Explora uses the Model Context Protocol, an open standard. We're starting with Claude and will add others once it works really well here."],
+  ["I'm new to biomimicry. Where do I start?", "Just type \"biomimicry\" in Claude and pick \"I'm exploring\". If you'd like to learn the method properly, start with the Biomimicry Short Course Set."],
+];
+
+const title = "Biomimicry for Claude: add Explora to Claude";
+const description = "Biomimicry for Claude: add Explora to Claude for free and find a problem worth solving, rate your ideas and see how nature has solved it, with real examples.";
+const jsonLd = [
+  { "@context": "https://schema.org", "@type": "WebPage", name: "Biomimicry for Claude", description, url: `${SITE.url}${CLAUDE.page}` },
+  { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+  { "@context": "https://schema.org", "@type": "HowTo", name: "Add Explora to Claude",
+    step: [
+      { "@type": "HowToStep", text: "Open Claude and go to Customize, then Connectors." },
+      { "@type": "HowToStep", text: "Choose Add, then Add custom connector." },
+      { "@type": "HowToStep", text: `Name it Explora and paste ${CLAUDE.url}, then add it.` },
+      { "@type": "HowToStep", text: "Click Connect and sign in with your name and email." },
+      { "@type": "HowToStep", text: "Start a new chat and type: biomimicry" },
+    ] },
+];
+const breadcrumbs = [{ name: "Examples", href: "/" }, { name: "Biomimicry for Claude", href: CLAUDE.page }];
+---
+<Base title={title} description={description} jsonLd={jsonLd} breadcrumbs={breadcrumbs} active="claude">
+  <!-- HERO -->
+  <section class="bc-hero">
+    <div class="container bc-hero-grid">
+      <div class="fade-up">
+        <p class="overline bc-over"><span class="bc-free">Free</span> Explora, by Learn Biomimicry</p>
+        <h1>Biomimicry for Claude</h1>
+        <p class="bc-lede">Biomimicry for Claude turns Claude into your biomimicry partner. Add Explora, type one word, and Claude helps you find a problem worth solving, rates your ideas and shows how nature has already solved something similar, with real examples behind every answer.</p>
+        <div class="bc-actions">
+          <a class="bc-btn" href="#add" data-track="claude-hero-add">Add Explora to Claude</a>
+          <a class="bc-link" href="#how" data-track="claude-hero-how">See how it works &darr;</a>
+        </div>
+        <p class="bc-small">Free. Works on Claude's free and paid plans, on the web, desktop and phone.</p>
+      </div>
+      <div class="bc-shot fade-up-2" aria-hidden="true">
+        <div class="bc-win">
+          <div class="bc-bar"><i></i><i></i><i></i><span>New chat</span></div>
+          <div class="bc-chat">
+            <p class="bc-user">biomimicry</p>
+            <div class="bc-claude">
+              <p>Let's find you a problem worth solving. First, what brings you here today?</p>
+              <div class="bc-chips"><span>I have a design challenge</span><span class="on">I'm looking for a challenge worth working on</span><span>I'm exploring, for myself, my students or my clients</span></div>
+            </div>
+            <div class="bc-card">
+              <p class="bc-card-over">Project Card</p>
+              <p class="bc-card-t">How might we stop greywater filters in family homes from clogging, using the way nature keeps its own filters clear?</p>
+              <div class="bc-card-row"><span class="s">Need: Strong</span><span class="m">Fit: Some</span><span class="s">Nature: Strong</span></div>
+              <p class="bc-card-test"><b>This week's test:</b> ask five households how often their filters clog and what they do about it.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="container bc-block" id="how">
+    <p class="overline">How it works</p>
+    <h2 class="bc-h2">From "where do I start?" to a project you can test this week</h2>
+    <p class="bc-sub">One session of about 45 minutes. You talk, Claude leads, and Explora supplies the method we teach in our programmes.</p>
+    <ol class="bc-steps">
+      <li><span class="bc-n">1</span><h3>Tell Claude what brings you here</h3><p>A design challenge, a hunt for one, or just exploring for yourself, your students or your clients. Claude asks a few short questions, and can look through your past chats for problems you've mentioned, if you say yes.</p></li>
+      <li><span class="bc-n">2</span><h3>See your problem board</h3><p>Claude writes six to eight ideas and rates each one on three plain questions: do people badly need this, are you the right person to solve it, and can nature help? Every rating comes with a reason.</p></li>
+      <li><span class="bc-n">3</span><h3>Pick your top three</h3><p>A few head-to-head questions ("if you could only work on one for three months...") narrow the board to the problems that matter most to you.</p></li>
+      <li><span class="bc-n">4</span><h3>Leave with a Project Card</h3><p>A sharp challenge statement and one small test to run this week, with real examples of how nature has solved something similar along the way. Come back with what you learned and your board updates.</p></li>
+    </ol>
+  </section>
+
+  <!-- ADD -->
+  <section class="bc-add" id="add">
+    <div class="container">
+      <p class="overline">Add it in about two minutes</p>
+      <h2 class="bc-h2">Add Explora to Claude</h2>
+      <div class="bc-url">
+        <label for="bc-url-input">Connector link</label>
+        <div class="bc-url-row">
+          <input id="bc-url-input" type="text" value={CLAUDE.url} readonly data-select />
+          <button type="button" class="bc-copy" data-copy={CLAUDE.url} data-track="claude-copy-link">Copy link</button>
+        </div>
+      </div>
+
+      <div class="bc-tabs" role="tablist" aria-label="Your Claude plan">
+        <button type="button" role="tab" aria-selected="true" class="is-on" data-tab="personal">Free, Pro or Max</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="team">Team or Enterprise</button>
+      </div>
+
+      <ol class="bc-howto" data-panel="personal">
+        <li><b>Open Connectors.</b> In Claude, go to <a href={CLAUDE.connectors} target="_blank" rel="noopener" data-track="claude-open-connectors">Customize, then Connectors</a>.</li>
+        <li><b>Add a custom connector.</b> Choose <b>Add</b> (the + button), then <b>Add custom connector</b>.</li>
+        <li><b>Paste the link.</b> Name it <b>Explora</b>, paste the connector link above, and click <b>Add</b>.</li>
+        <li><b>Connect.</b> Click <b>Connect</b> and sign in with your name and email, so your board is saved.</li>
+        <li><b>Start.</b> Open a new chat and type <code>biomimicry</code>. That's it.</li>
+      </ol>
+      <ol class="bc-howto" data-panel="team" hidden>
+        <li><b>An owner adds it once.</b> An owner of your Claude organisation goes to <a href={CLAUDE.orgConnectors} target="_blank" rel="noopener">Organization settings, then Connectors</a>, chooses <b>Add</b>, then <b>Custom</b>, then <b>Web</b>.</li>
+        <li><b>Paste the link.</b> They name it <b>Explora</b>, paste the connector link above and click <b>Add</b>.</li>
+        <li><b>Everyone connects.</b> Each person goes to <a href={CLAUDE.connectors} target="_blank" rel="noopener">Customize, then Connectors</a>, finds Explora (marked Custom), clicks <b>Connect</b> and signs in.</li>
+        <li><b>Start.</b> Open a new chat and type <code>biomimicry</code>.</li>
+      </ol>
+      <p class="bc-note">Not seeing Explora in a chat? Click the <b>+</b> button in the message box, open <b>Connectors</b> and make sure Explora is switched on. Claude's own guide: <a href={CLAUDE.help} target="_blank" rel="noopener">adding a custom connector</a>.</p>
+    </div>
+  </section>
+
+  <!-- TRY -->
+  <section class="container bc-block">
+    <p class="overline">Try asking Claude</p>
+    <h2 class="bc-h2">Start with one word, or ask your own question</h2>
+    <ul class="bc-prompts">
+      {PROMPTS.map((p, i) => (
+        <li><button type="button" data-copy={p} data-track={`claude-prompt-${i + 1}`}><span>&ldquo;{p}&rdquo;</span><em>Copy</em></button></li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- DEMO -->
+  <section class="container bc-demo-wrap" {...win(null, demo.end)}>
+    <div class="bc-demo">
+      <div>
+        <p class="overline">Free live demo</p>
+        <h2>See it live: {demo.name}</h2>
+        <p>{demo.day}, <span data-local-time data-start={demo.start} data-end={demo.end}>{demo.saTime}</span><span class="muted" hidden> ({demo.saTime})</span>. Bring a challenge, or come and watch.</p>
+      </div>
+      <a class="bc-link" href={demo.register} data-track="claude-demo">Save your seat &rarr;</a>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="container bc-block bc-faq-wrap">
+    <p class="overline">Questions</p>
+    <h2 class="bc-h2">Good to know</h2>
+    <div class="bc-faq">
+      {FAQ.map(([q, a]) => (
+        <details>
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Copy buttons (connector link and example prompts)
+  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    const text = b.dataset.copy;
+    try { await navigator.clipboard.writeText(text); } catch {
+      const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); } catch {} t.remove();
+    }
+    const label = b.querySelector("em") || b;
+    const was = label.textContent;
+    label.textContent = "Copied";
+    b.classList.add("is-done");
+    setTimeout(() => { label.textContent = was; b.classList.remove("is-done"); }, 1600);
+  }));
+  document.querySelectorAll("[data-select]").forEach((i) => i.addEventListener("focus", () => i.select()));
+  // Plan tabs
+  const tabs = [...document.querySelectorAll("[data-tab]")];
+  tabs.forEach((t) => t.addEventListener("click", () => {
+    tabs.forEach((x) => { const on = x === t; x.classList.toggle("is-on", on); x.setAttribute("aria-selected", String(on)); });
+    document.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== t.dataset.tab));
+  }));
+</script>
+
+<style>
+  .bc-hero { position: relative; padding: 64px 0 72px; overflow: hidden; background: radial-gradient(ellipse at 90% 10%, rgba(168,218,220,0.45), transparent 55%), radial-gradient(ellipse at 0% 100%, rgba(87,110,61,0.10), transparent 50%); }
+  .bc-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .bc-over { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .bc-free { background: var(--lb-moss); color: #fff; border-radius: 999px; padding: 1px 9px; font-size: 11px; }
+  .bc-hero h1 { font-size: clamp(2.4rem, 5.4vw, 4rem); color: var(--lb-deep); margin-bottom: 18px; }
+  .bc-lede { font-size: 18px; color: rgba(35,31,32,0.82); max-width: 34rem; }
+  .bc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin: 28px 0 14px; }
+  .bc-btn { background: var(--lb-deep); color: #fff; text-decoration: none; padding: 14px 28px; border-radius: 999px; font-weight: 500; box-shadow: 0 12px 26px -12px rgba(10,69,100,0.7); transition: transform .2s; }
+  .bc-btn:hover { transform: translateY(-2px); }
+  .bc-link { color: var(--primary); text-decoration: none; font-weight: 500; }
+  .bc-link:hover { text-decoration: underline; }
+  .bc-small { font-size: 13px; color: var(--muted-foreground); }
+
+  .bc-win { background: #fff; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 50px 90px -40px rgba(10,69,100,0.5); overflow: hidden; }
+  .bc-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; background: #FAF9F7; border-bottom: 1px solid #EEE; font-family: var(--font-mono); font-size: 11px; color: #8a8580; }
+  .bc-bar i { width: 9px; height: 9px; border-radius: 50%; background: #E4DFDA; }
+  .bc-bar span { margin-left: 8px; }
+  .bc-chat { padding: 20px; display: grid; gap: 14px; background: #FAF9F7; font-size: 14.5px; }
+  .bc-user { justify-self: end; background: #EDE9E3; border-radius: 14px; padding: 7px 15px; }
+  .bc-claude p { margin-bottom: 8px; }
+  .bc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bc-chips span { border: 1px solid #DDD6CE; border-radius: 999px; padding: 4px 11px; font-size: 12.5px; background: #fff; }
+  .bc-chips span.on { border-color: var(--lb-deep); color: var(--lb-deep); background: rgba(10,69,100,0.05); }
+  .bc-card { background: #fff; border-radius: 14px; border: 1px solid var(--border); border-left: 4px solid var(--lb-moss); padding: 14px 16px; animation: fadeUp .9s .5s var(--ease) both; }
+  .bc-card-over { font-family: var(--font-mono); font-size: 11px; color: var(--lb-moss); margin-bottom: 4px; }
+  .bc-card-t { font-family: var(--font-serif); font-size: 15px; line-height: 1.45; color: var(--lb-deep); margin-bottom: 10px; }
+  .bc-card-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .bc-card-row span { font-size: 11.5px; border-radius: 999px; padding: 2px 10px; }
+  .bc-card-row .s { background: #E3F1E8; color: #2f6b45; }
+  .bc-card-row .m { background: #FBF0DA; color: #8a5a12; }
+  .bc-card-test { font-size: 13px; color: var(--muted-foreground); }
+  .bc-card-test b { color: var(--foreground); font-weight: 500; }
+
+  .bc-block { padding-top: 72px; padding-bottom: 72px; }
+  .bc-h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); color: var(--lb-deep); margin: 8px 0 12px; max-width: 40rem; }
+  .bc-sub { color: var(--muted-foreground); max-width: 38rem; font-size: 16px; }
+  .bc-steps { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: s; }
+  .bc-steps li { border: 1px solid var(--border); border-radius: 14px; padding: 22px; background: #fff; transition: transform .3s var(--ease), box-shadow .3s; }
+  .bc-steps li:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -28px rgba(10,69,100,0.5); }
+  .bc-n { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); color: var(--lb-deep); font-family: var(--font-head); font-weight: 900; margin-bottom: 14px; }
+  .bc-steps h3 { font-size: 18px; margin-bottom: 8px; color: var(--foreground); }
+  .bc-steps p { font-size: 14.5px; color: var(--muted-foreground); }
+
+  .bc-add { background: var(--lb-deep); color: #fff; padding: 72px 0; scroll-margin-top: 64px; }
+  .bc-add .overline { color: var(--lb-aqua); }
+  .bc-add .bc-h2 { color: #fff; }
+  .bc-url { margin: 24px 0 28px; max-width: 640px; }
+  .bc-url label { display: block; font-family: var(--font-mono); font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 8px; }
+  .bc-url-row { display: flex; gap: 8px; background: #fff; border-radius: 14px; padding: 6px; }
+  .bc-url-row input { flex: 1; min-width: 0; border: 0; outline: 0; font-family: var(--font-mono); font-size: 15px; color: var(--lb-deep); padding: 8px 10px; background: transparent; }
+  .bc-copy { border: 0; border-radius: 10px; background: var(--lb-amber); color: var(--lb-charcoal); font-weight: 600; padding: 10px 18px; transition: background .2s; }
+  .bc-copy:hover { filter: brightness(1.05); }
+  .bc-copy.is-done { background: var(--lb-aqua); }
+  .bc-tabs { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.1); margin-bottom: 20px; }
+  .bc-tabs button { border: 0; background: transparent; color: rgba(255,255,255,0.75); padding: 7px 16px; border-radius: 999px; font-size: 14px; }
+  .bc-tabs button.is-on { background: #fff; color: var(--lb-deep); font-weight: 500; }
+  .bc-howto { margin: 0; padding: 0; list-style: none; counter-reset: h; display: grid; gap: 12px; max-width: 720px; }
+  .bc-howto li { counter-increment: h; position: relative; padding: 14px 18px 14px 58px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; color: rgba(255,255,255,0.86); }
+  .bc-howto li::before { content: counter(h); position: absolute; left: 16px; top: 13px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--lb-aqua); color: var(--lb-deep); font-family: var(--font-head); font-weight: 900; font-size: 14px; }
+  .bc-howto b { color: #fff; font-weight: 600; }
+  .bc-howto a { color: var(--lb-aqua); }
+  .bc-howto code { font-family: var(--font-mono); background: rgba(255,255,255,0.14); padding: 1px 7px; border-radius: 6px; color: #fff; }
+  .bc-note { margin-top: 20px; font-size: 14px; color: rgba(255,255,255,0.7); max-width: 720px; }
+  .bc-note a { color: var(--lb-aqua); }
+  .bc-note b { color: #fff; font-weight: 500; }
+
+  .bc-prompts { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .bc-prompts button { width: 100%; height: 100%; text-align: left; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; border: 1px solid var(--border); background: #fff; border-radius: 12px; padding: 16px 18px; font-family: var(--font-serif); font-size: 15.5px; color: var(--foreground); transition: border-color .2s, transform .2s; }
+  .bc-prompts button:hover { border-color: var(--action); transform: translateY(-2px); }
+  .bc-prompts em { font-style: normal; font-family: var(--font-mono); font-size: 11.5px; color: var(--primary); flex: none; margin-top: 3px; }
+  .bc-prompts .is-done { border-color: var(--lb-moss); }
+
+  .bc-demo-wrap { padding-bottom: 24px; }
+  .bc-demo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; border: 1px solid var(--border); border-left: 5px solid var(--lb-coral); border-radius: 14px; padding: 24px 28px; background: #FFF9F7; }
+  .bc-demo h2 { font-size: 22px; color: var(--lb-deep); margin: 6px 0; }
+  .bc-demo p { color: var(--muted-foreground); }
+
+  .bc-faq { margin-top: 24px; display: grid; gap: 10px; max-width: 860px; }
+  .bc-faq details { border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 0 20px; }
+  .bc-faq summary { cursor: pointer; list-style: none; padding: 16px 0; font-family: var(--font-head); font-weight: 700; font-size: 17px; display: flex; justify-content: space-between; gap: 16px; }
+  .bc-faq summary::-webkit-details-marker { display: none; }
+  .bc-faq summary::after { content: "+"; color: var(--primary); font-weight: 400; font-size: 22px; line-height: 1; transition: transform .2s; }
+  .bc-faq details[open] summary::after { transform: rotate(45deg); }
+  .bc-faq details p { padding: 0 0 18px; color: var(--muted-foreground); }
+
+  @media (max-width: 1000px) { .bc-steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 860px) { .bc-hero-grid { grid-template-columns: 1fr; gap: 40px; } }
+  @media (max-width: 560px) { .bc-steps { grid-template-columns: 1fr; } .bc-url-row { flex-direction: column; } .bc-copy { width: 100%; } .bc-prompts { grid-template-columns: 1fr; } }
+</style>

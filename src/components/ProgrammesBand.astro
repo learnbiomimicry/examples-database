@@ -3,67 +3,158 @@
 // Images live in public/images/programmes/ (800 x 450, 16:9, under 100 KB each).
 // They are the programme banners from learnbiomimicry.com, shown whole (text included).
 // To change one, replace the file with the same name, keeping the 16:9 shape.
-import { OFFERS } from "../lib/config.js";
+// Hovering a card (or tapping its rating) drops down its reviews; figures live in REVIEWS
+// in src/lib/config.js.
+import { OFFERS, REVIEWS } from "../lib/config.js";
 import { win, steps } from "../lib/timely.js";
 const cohorts = steps(OFFERS.practitioner.cohorts);
 const deadlines = steps(OFFERS.educator.deadlines);
+const sc = REVIEWS.shortCourses;
+const scCount = sc.courses.reduce((n, c) => n + c.count, 0);
+const fmt = (n) => n.toLocaleString("en-GB");
+const pct = (r) => `${Math.round((r / 5) * 100)}%`;
+const cards = [
+  {
+    key: "short-courses", cls: "c1", img: "/images/programmes/programme-short-courses.jpg",
+    alt: "Biomimicry Short Course: a lechwe antelope leaping through water. 5 hours per course, 2 to 6 weeks, self-paced online.",
+    name: OFFERS.shortCourses.name, href: OFFERS.shortCourses.href, button: "Explore the short courses",
+    rating: sc.rating, count: scCount, rows: sc.courses, note: "Ratings from learners on each course page",
+  },
+  {
+    key: "practitioner", cls: "c2", img: "/images/programmes/programme-practitioner.jpg",
+    alt: "Biomimicry Practitioner Programme: flamingos running across a red lake. 20 hours per month, 6 months part time, project based.",
+    name: OFFERS.practitioner.name, href: OFFERS.practitioner.href, button: "Join the Practitioner Programme",
+    rating: REVIEWS.practitioner.rating, count: REVIEWS.practitioner.count, note: REVIEWS.practitioner.label,
+  },
+  {
+    key: "educator", cls: "c3", img: "/images/programmes/programme-educator.jpg",
+    alt: "Biomimicry Educator Programme: a blue butterfly in flight. 20 hours per month, 6 months part-time, project based.",
+    name: OFFERS.educator.name, href: OFFERS.educator.href, button: "Join the Educator Programme",
+    rating: REVIEWS.educator.rating, count: REVIEWS.educator.count, note: REVIEWS.educator.label,
+  },
+];
 ---
 <section class="pband" aria-labelledby="pband-title">
   <div class="container">
     <p class="pband-over">Learn with Learn Biomimicry</p>
     <h2 id="pband-title" class="pband-title">Go from inspired to practising</h2>
     <div class="pband-grid">
-      <article class="pcard c1">
-        <img src="/images/programmes/programme-short-courses.jpg" alt="Biomimicry Short Course: a lechwe antelope leaping through water. 5 hours per course, 2 to 6 weeks, self-paced online." width="800" height="450" loading="lazy" decoding="async" />
-        <div class="pcard-body">
-          <h3>{OFFERS.shortCourses.name}</h3>
-          <p>Learn the foundations at your own pace. Start anytime.</p>
-          <a class="pcard-btn" href={OFFERS.shortCourses.href} data-track="programmes-band-short-courses">Explore the short courses</a>
-        </div>
-      </article>
-      <article class="pcard c2">
-        <img src="/images/programmes/programme-practitioner.jpg" alt="Biomimicry Practitioner Programme: flamingos running across a red lake. 20 hours per month, 6 months part time, project based." width="800" height="450" loading="lazy" decoding="async" />
-        <div class="pcard-body">
-          <h3>{OFFERS.practitioner.name}</h3>
-          <p>Apply biomimicry to a real challenge from your work, with mentors.
-            {cohorts.map((s) => s.item
-              ? <span {...win(s.from, s.until)}> Next cohort starts {s.item.starts}.</span>
-              : <span {...win(s.from, s.until)}> Applications are open for the next cohort.</span>)}
-          </p>
-          <a class="pcard-btn" href={OFFERS.practitioner.href} data-track="programmes-band-practitioner">Join the Practitioner Programme</a>
-        </div>
-      </article>
-      <article class="pcard c3">
-        <img src="/images/programmes/programme-educator.jpg" alt="Biomimicry Educator Programme: a blue butterfly in flight. 20 hours per month, 6 months part-time, project based." width="800" height="450" loading="lazy" decoding="async" />
-        <div class="pcard-body">
-          <h3>{OFFERS.educator.name}</h3>
-          <p>Teach biomimicry with confidence and bring it into your classroom or organisation.
-            {deadlines.map((s) => s.item
-              ? <span {...win(s.from, s.until)}> Applications close {s.item.closes}.</span>
-              : <span {...win(s.from, s.until)}> Applications are open for the next cohort.</span>)}
-          </p>
-          <a class="pcard-btn" href={OFFERS.educator.href} data-track="programmes-band-educator">Join the Educator Programme</a>
-        </div>
-      </article>
+      {cards.map((c) => (
+        <article class:list={["pcard", c.cls]} data-pcard>
+          <img src={c.img} alt={c.alt} width="800" height="450" loading="lazy" decoding="async" />
+          <button type="button" class="pcard-rev" aria-expanded="false" data-pcard-rev>
+            <span class="stars" style={`--fill:${pct(c.rating)}`} aria-hidden="true"></span>
+            <b>{c.rating.toFixed(1)}</b>
+            <span class="pcard-rev-n">{c.count ? `${fmt(c.count)} reviews` : "learner rating"}</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="pcard-body">
+            <h3>{c.name}</h3>
+            {c.key === "short-courses" && <p>Learn the foundations at your own pace. Start anytime.</p>}
+            {c.key === "practitioner" && (
+              <p>Apply biomimicry to a real challenge from your work, with mentors.
+                {cohorts.map((s) => s.item
+                  ? <span {...win(s.from, s.until)}> Next cohort starts {s.item.starts}.</span>
+                  : <span {...win(s.from, s.until)}> Applications are open for the next cohort.</span>)}
+              </p>
+            )}
+            {c.key === "educator" && (
+              <p>Teach biomimicry with confidence and bring it into your classroom or organisation.
+                {deadlines.map((s) => s.item
+                  ? <span {...win(s.from, s.until)}> Applications close {s.item.closes}.</span>
+                  : <span {...win(s.from, s.until)}> Applications are open for the next cohort.</span>)}
+              </p>
+            )}
+            <a class="pcard-btn" href={c.href} data-track={`programmes-band-${c.key}`}>{c.button}</a>
+          </div>
+          <div class="pcard-drop" role="region" aria-label={`${c.name} reviews`}>
+            <div class="pd-head">
+              <p class="pd-big">{c.rating.toFixed(1)}<span> out of 5</span></p>
+              <div>
+                <span class="stars stars-lg" style={`--fill:${pct(c.rating)}`} aria-hidden="true"></span>
+                <p class="pd-sub">{c.count ? `${fmt(c.count)} reviews` : c.note}</p>
+              </div>
+            </div>
+            {c.rows && (
+              <ul class="pd-rows">
+                {c.rows.map((r) => (
+                  <li>
+                    <span class="pd-name">{r.name}</span>
+                    <span class="pd-bar"><i style={`width:${pct(r.rating)}`}></i></span>
+                    <span class="pd-val">{r.rating.toFixed(1)} <small>({fmt(r.count)})</small></span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {c.rows && <p class="pd-note">{c.note}</p>}
+            <a class="pd-link" href={REVIEWS.href} data-track={`programmes-band-${c.key}-reviews`}>Read what learners say &rarr;</a>
+          </div>
+        </article>
+      ))}
     </div>
   </div>
 </section>
 
+<script>
+  // Touch screens have no hover: tapping the rating opens and closes the reviews.
+  document.querySelectorAll("[data-pcard-rev]").forEach((b) => b.addEventListener("click", () => {
+    const card = b.closest("[data-pcard]");
+    const open = !card.classList.contains("is-open");
+    document.querySelectorAll("[data-pcard].is-open").forEach((c) => { c.classList.remove("is-open"); c.querySelector("[data-pcard-rev]").setAttribute("aria-expanded", "false"); });
+    card.classList.toggle("is-open", open);
+    b.setAttribute("aria-expanded", String(open));
+  }));
+</script>
+
 <style>
-  .pband { background: linear-gradient(135deg, var(--lb-deep) 0%, #0d5a6e 45%, var(--lb-moss) 100%); color: #fff; padding: 72px 0 80px; }
-  .pband-over { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; color: var(--lb-aqua); }
-  .pband-title { font-size: clamp(26px, 3.4vw, 36px); margin: 8px 0 32px; color: #fff; }
-  .pband-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .pcard { background: #fff; color: var(--foreground); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; border-top: 5px solid var(--accent); box-shadow: 0 20px 50px -24px rgba(0,0,0,0.5); transition: transform .35s cubic-bezier(0.34,1.56,0.64,1); }
-  .pcard:hover { transform: translateY(-4px); }
+  .pband { background: #fff; color: var(--foreground); padding: 72px 0 96px; border-top: 1px solid var(--border); position: relative; z-index: 2; }
+  .pband-over { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; color: var(--lb-moss); }
+  .pband-title { font-size: clamp(26px, 3.4vw, 36px); margin: 8px 0 32px; color: var(--lb-deep); }
+  .pband-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .pcard { position: relative; background: #fff; color: var(--foreground); border-radius: 14px; display: flex; flex-direction: column; border: 1px solid var(--border); border-top: 5px solid var(--accent); box-shadow: 0 18px 40px -30px rgba(10,69,100,0.45); transition: transform .35s cubic-bezier(0.34,1.56,0.64,1), box-shadow .35s; }
+  .pcard:hover, .pcard.is-open { transform: translateY(-4px); box-shadow: 0 28px 60px -30px rgba(10,69,100,0.5); z-index: 5; }
   .pcard.c1 { --accent: var(--lb-amber); }
   .pcard.c2 { --accent: var(--lb-coral); }
-  .pcard.c3 { --accent: var(--lb-aqua); }
-  .pcard img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface); }
-  .pcard-body { padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .pcard.c3 { --accent: #8E7CC3; }
+  .pcard img { border-radius: 9px 9px 0 0; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface); }
+  .pcard-rev { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 22px; border: 0; border-bottom: 1px solid var(--surface); background: #FFFBF2; font-size: 13px; color: var(--muted-foreground); text-align: left; }
+  .pcard-rev b { color: var(--foreground); font-weight: 600; }
+  .pcard-rev svg { margin-left: auto; transition: transform .25s; color: var(--primary); }
+  .pcard:hover .pcard-rev svg, .pcard.is-open .pcard-rev svg { transform: rotate(180deg); }
+  .stars { --fill: 90%; display: inline-block; font-size: 14px; letter-spacing: 1px; line-height: 1; background: linear-gradient(90deg, #F5B23A var(--fill), #E3E8EC var(--fill)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stars::before { content: "\2605\2605\2605\2605\2605"; }
+  .stars-lg { font-size: 18px; }
+  .pcard-body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
   .pcard h3 { font-size: 20px; color: var(--lb-deep); }
   .pcard p { font-size: 15px; line-height: 1.6; color: rgba(35,31,32,0.78); flex: 1; }
   .pcard-btn { align-self: flex-start; margin-top: 6px; border: 1.5px solid var(--lb-deep); color: var(--lb-deep); border-radius: 999px; padding: 9px 18px; font-size: 14px; font-weight: 600; text-decoration: none; transition: background .2s, color .2s; }
   .pcard-btn:hover { background: var(--lb-deep); color: #fff; }
-  @media (max-width: 900px) { .pband-grid { grid-template-columns: 1fr; max-width: 560px; } .pband { padding: 56px 0 64px; } }
+  .pcard.c2 .pcard-btn { background: var(--lb-deep); color: #fff; }
+  .pcard.c2 .pcard-btn:hover { background: #0d5a82; }
+
+  .pcard-drop { position: absolute; left: -1px; right: -1px; top: calc(100% - 6px); padding: 18px 22px 18px; background: #fff; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 14px 14px; box-shadow: 0 30px 50px -30px rgba(10,69,100,0.45);
+    opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity .25s, transform .25s, visibility .25s; }
+  .pcard.is-open .pcard-drop { opacity: 1; visibility: visible; transform: none; }
+  @media (hover: hover) { .pcard:hover .pcard-drop { opacity: 1; visibility: visible; transform: none; } }
+  .pd-head { display: flex; align-items: center; gap: 14px; }
+  .pcard .pd-big { font-family: var(--font-head); font-weight: 900; font-size: 34px; line-height: 1; color: var(--lb-deep); flex: none !important; }
+  .pcard .pd-big span { font-family: var(--font-sans); font-weight: 300; font-size: 13px; color: var(--muted-foreground); margin-left: 4px; }
+  .pd-sub { font-size: 13px !important; color: var(--muted-foreground) !important; margin-top: 2px; }
+  .pd-rows { list-style: none; padding: 0; margin: 14px 0 6px; display: grid; gap: 8px; }
+  .pd-rows li { display: grid; grid-template-columns: 1fr 70px auto; gap: 10px; align-items: center; font-size: 13px; }
+  .pd-name { color: var(--foreground); }
+  .pd-bar { height: 6px; border-radius: 6px; background: var(--muted); overflow: hidden; }
+  .pd-bar i { display: block; height: 100%; background: #F5B23A; border-radius: 6px; }
+  .pd-val { font-weight: 500; white-space: nowrap; }
+  .pd-val small { color: var(--muted-foreground); font-weight: 300; font-size: 12px; }
+  .pd-note { font-size: 12px !important; color: var(--muted-foreground) !important; }
+  .pd-link { display: inline-block; margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--primary); text-decoration: none; }
+  .pd-link:hover { text-decoration: underline; }
+  @media (max-width: 900px) {
+    .pband-grid { grid-template-columns: 1fr; max-width: 560px; gap: 20px; }
+    .pband { padding: 56px 0 64px; }
+    .pcard-drop { position: static; display: none; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: 0; border-top: 1px solid var(--surface); border-radius: 0 0 14px 14px; }
+    .pcard.is-open .pcard-drop { display: block; }
+    .pcard:hover { transform: none; }
+  }
 </style>

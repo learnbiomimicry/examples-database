@@ -1,0 +1,62 @@
+/* Shared header (see site-header.html). Self-contained: it sets its own fonts and colours
+   so it looks the same on both sites. Needs Lato 400/700/900 loaded on the page. */
+.lbh{--lbh-deep:#0A4564;--lbh-web:#3498DB;--lbh-ink:#231F20;--lbh-muted:#5E6A72;--lbh-line:#E1E8ED;--lbh-soft:#F3F7FA;
+  position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--lbh-line);font-family:"Lato",system-ui,sans-serif;color:var(--lbh-ink);line-height:1.3}
+.lbh *{box-sizing:border-box}
+.lbh a{text-decoration:none;color:inherit}
+.lbh-row{max-width:1280px;margin:0 auto;height:64px;padding:0 16px;display:flex;align-items:center;gap:18px}
+@media(min-width:768px){.lbh-row{padding:0 32px}}
+.lbh-brand img{display:block;height:30px;width:auto}
+.lbh-badge{margin-left:-8px;font:500 11px/1.5 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.04em;color:#fff;background:#FF6362;padding:2px 8px;border-radius:999px}
+
+/* Examples | Nature's Solutions switch: the clear link between the two sites */
+.lbh-switch{display:inline-flex;padding:3px;border:1px solid var(--lbh-line);border-radius:999px;background:var(--lbh-soft)}
+.lbh-switch a{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:700;color:var(--lbh-muted);transition:background .2s,color .2s,box-shadow .2s;white-space:nowrap}
+.lbh-switch a:hover{color:var(--lbh-deep)}
+.lbh-switch a[aria-current]{background:#fff;color:var(--lbh-deep);box-shadow:0 1px 3px rgba(10,69,100,.16),0 0 0 1px rgba(10,69,100,.06)}
+.lbh-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.lbh-dot-ex{background:#576E3D}.lbh-dot-ns{background:#3498DB}
+
+.lbh-links{margin-left:auto;display:flex;align-items:center;gap:6px}
+.lbh-link{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:8px;font:700 14px/1.2 "Lato",system-ui,sans-serif;color:var(--lbh-muted);background:none;border:0;cursor:pointer;transition:color .2s,background .2s}
+.lbh-link:hover,.lbh-link[aria-current],.lbh-dd.is-open .lbh-dd-btn{color:var(--lbh-deep);background:var(--lbh-soft)}
+.lbh-dd{position:relative}
+.lbh-dd-btn svg{transition:transform .25s}
+.lbh-dd.is-open .lbh-dd-btn svg{transform:rotate(180deg)}
+.lbh-menu{position:absolute;right:-120px;top:calc(100% + 10px);width:min(860px,calc(100vw - 32px));display:grid;grid-template-columns:1.15fr 1.15fr .9fr;gap:4px;
+  padding:14px;background:#fff;border:1px solid var(--lbh-line);border-radius:16px;box-shadow:0 24px 60px -20px rgba(10,69,100,.35);
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s}
+.lbh-menu::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.lbh-dd.is-open .lbh-menu{opacity:1;visibility:visible;transform:none}
+@media(hover:hover) and (min-width:1000px){.lbh-dd:hover .lbh-menu{opacity:1;visibility:visible;transform:none}.lbh-dd:hover .lbh-dd-btn svg{transform:rotate(180deg)}}
+.lbh-col{display:flex;flex-direction:column;gap:2px;padding:4px}
+.lbh-col-free{background:var(--lbh-soft);border-radius:12px;padding:8px}
+.lbh-h{margin:4px 10px 6px;font:500 11.5px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.03em;color:var(--lbh-deep)}
+.lbh-item{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:10px;transition:background .15s}
+.lbh-item:hover{background:var(--lbh-soft)}
+.lbh-col-free .lbh-item:hover{background:#fff}
+.lbh-item b{font-size:14.5px;font-weight:700;color:var(--lbh-ink)}
+.lbh-item span{font:300 13px/1.4 "IBM Plex Sans",system-ui,sans-serif;color:var(--lbh-muted)}
+.lbh-item i{font:normal 500 12px/1.4 "IBM Plex Sans",system-ui,sans-serif;color:#B7791F}
+.lbh-feature{border:1px solid var(--lbh-line)}
+.lbh-all{margin:auto 10px 4px;font-size:13px;font-weight:700;color:var(--lbh-deep)}
+.lbh-all:hover{text-decoration:underline}
+
+.lbh-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;background:var(--lbh-deep);color:#fff!important;font-size:14px;font-weight:700;white-space:nowrap;transition:background .2s,transform .2s}
+.lbh-cta:hover{background:#0d5a82;transform:translateY(-1px)}
+
+.lbh-burger{display:none;width:40px;height:40px;border:1px solid var(--lbh-line);border-radius:10px;background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.lbh-burger span{display:block;width:16px;height:2px;border-radius:2px;background:var(--lbh-deep)}
+.lbh-mobile{border-top:1px solid var(--lbh-line);padding:10px 16px 18px;display:flex;flex-direction:column;background:#fff;max-height:calc(100vh - 64px);overflow:auto}
+.lbh-mobile a{padding:11px 4px;font-size:16px;font-weight:700;border-bottom:1px solid var(--lbh-soft)}
+.lbh-mobile a[aria-current]{color:var(--lbh-deep)}
+.lbh-mobile i{font:normal 500 13px "IBM Plex Sans",sans-serif;color:#B7791F;margin-left:6px}
+.lbh-mobile .lbh-h{margin:16px 4px 2px}
+.lbh-mobile-cta{margin-top:14px;text-align:center;border:0!important;border-radius:999px;background:var(--lbh-deep);color:#fff}
+.lbh-mobile[hidden]{display:none!important}
+
+@media(max-width:1120px){.lbh-switch a{padding:6px 11px;font-size:13.5px}.lbh-links .lbh-link:first-child{display:none}}
+@media(max-width:999px){.lbh-links{display:none}.lbh-burger{display:flex}.lbh-cta{margin-left:auto}}
+@media(max-width:640px){.lbh-switch{display:none}.lbh-cta{padding:7px 13px;font-size:13px}.lbh-brand img{height:26px}.lbh-row{gap:12px}}
+@media(min-width:1000px){.lbh-mobile{display:none!important}}

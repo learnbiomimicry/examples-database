@@ -1,0 +1,84 @@
+---
+// "Biomimicry for Claude" push: a short pitch and a mock of the conversation in Claude.
+// Used on the home page; explora.learnbiomimicry.com has the same block (demo_site.py).
+import { CLAUDE } from "../lib/config.js";
+const { track = "home-claude" } = Astro.props;
+---
+<section class="cp reveal" aria-labelledby="cp-title">
+  <div class="container cp-grid">
+    <div class="cp-copy">
+      <p class="cp-over"><span class="cp-new">New</span> Biomimicry for Claude</p>
+      <h2 id="cp-title">Bring biomimicry into Claude</h2>
+      <p class="cp-lede">Add Explora to Claude and it becomes your biomimicry partner. Type one word to start: Claude helps you find a problem worth solving, rates your ideas and shows where nature has already solved something similar, with real examples from this library.</p>
+      <ul class="cp-points">
+        <li>Free, and it takes about two minutes to add</li>
+        <li>Works in Claude on the web, desktop and phone</li>
+        <li>Your board is saved, so you can pick up where you left off</li>
+      </ul>
+      <div class="cp-actions">
+        <a class="cp-btn" href={`${CLAUDE.page}#add`} data-track={`${track}-add`}>Add Explora to Claude</a>
+        <a class="cp-link" href={CLAUDE.page} data-track={`${track}-learn`}>See how it works &rarr;</a>
+      </div>
+    </div>
+    <div class="cp-mock" aria-hidden="true">
+      <div class="cp-win">
+        <div class="cp-bar"><i></i><i></i><i></i><span>Claude</span></div>
+        <div class="cp-chat">
+          <p class="cp-user">biomimicry</p>
+          <div class="cp-claude">
+            <p>Welcome to Explora. What brings you here today?</p>
+            <div class="cp-chips"><span>I have a design challenge</span><span class="on">I'm looking for a challenge worth working on</span><span>I'm exploring</span></div>
+          </div>
+          <div class="cp-board">
+            <p class="cp-board-h">Your problem board</p>
+            <div class="cp-row"><b>Cool rooftop classrooms without power</b><span class="s">Strong</span><span class="s">Strong</span><span class="m">Some</span></div>
+            <div class="cp-row"><b>Keep greywater filters from clogging</b><span class="s">Strong</span><span class="m">Some</span><span class="s">Strong</span></div>
+            <div class="cp-row"><b>Lighter packaging for fresh fruit</b><span class="m">Some</span><span class="w">Weak</span><span class="m">Some</span></div>
+            <p class="cp-key"><span>Need</span><span>Fit</span><span>Nature</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cp { padding: 72px 0; background: radial-gradient(ellipse at 85% 20%, rgba(168,218,220,0.35), transparent 55%), linear-gradient(180deg, #F3F7FA 0%, #fff 100%); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .cp-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; }
+  .cp-over { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--primary); margin-bottom: 14px; }
+  .cp-new { background: var(--lb-coral); color: #fff; border-radius: 999px; padding: 1px 9px; font-size: 11px; }
+  .cp h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); color: var(--lb-deep); margin-bottom: 14px; }
+  .cp-lede { font-size: 17px; color: rgba(35,31,32,0.8); max-width: 34rem; }
+  .cp-points { list-style: none; padding: 0; margin: 20px 0 28px; display: grid; gap: 8px; font-size: 15px; }
+  .cp-points li { display: flex; gap: 10px; align-items: baseline; }
+  .cp-points li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lb-moss); transform: translateY(-1px); }
+  .cp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  .cp-btn { background: var(--lb-deep); color: #fff; text-decoration: none; padding: 13px 26px; border-radius: 999px; font-weight: 500; transition: transform .2s, box-shadow .2s; box-shadow: 0 10px 24px -12px rgba(10,69,100,0.6); }
+  .cp-btn:hover { transform: translateY(-2px); }
+  .cp-link { color: var(--primary); text-decoration: none; font-weight: 500; font-size: 15px; }
+  .cp-link:hover { text-decoration: underline; }
+
+  .cp-win { background: #fff; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 40px 80px -40px rgba(10,69,100,0.45); overflow: hidden; transform: rotate(-0.6deg); }
+  .cp-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #FAF9F7; border-bottom: 1px solid #EEE; font-family: var(--font-mono); font-size: 11px; color: #8a8580; }
+  .cp-bar i { width: 9px; height: 9px; border-radius: 50%; background: #E4DFDA; }
+  .cp-bar span { margin-left: 8px; }
+  .cp-chat { padding: 18px; display: grid; gap: 12px; background: #FAF9F7; font-size: 14px; }
+  .cp-user { justify-self: end; background: #EDE9E3; border-radius: 14px; padding: 7px 14px; font-weight: 400; }
+  .cp-claude p { margin-bottom: 8px; }
+  .cp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cp-chips span { border: 1px solid #DDD6CE; border-radius: 999px; padding: 4px 11px; font-size: 12.5px; background: #fff; }
+  .cp-chips span.on { border-color: var(--lb-deep); color: var(--lb-deep); background: rgba(10,69,100,0.05); }
+  .cp-board { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px 10px; animation: cpUp .9s .2s var(--ease) both; }
+  .cp-board-h { font-family: var(--font-head); font-weight: 900; color: var(--lb-deep); font-size: 14px; margin-bottom: 6px; }
+  .cp-row { display: grid; grid-template-columns: 1fr repeat(3, 58px); gap: 6px; align-items: center; padding: 7px 0; border-top: 1px solid var(--surface); font-size: 12.5px; }
+  .cp-row b { font-weight: 500; }
+  .cp-row span, .cp-key span { text-align: center; border-radius: 999px; font-size: 11px; padding: 2px 0; }
+  .cp-row .s { background: #E3F1E8; color: #2f6b45; }
+  .cp-row .m { background: #FBF0DA; color: #8a5a12; }
+  .cp-row .w { background: #EEF1F3; color: #566672; }
+  .cp-key { display: grid; grid-template-columns: 1fr repeat(3, 58px); gap: 6px; font-family: var(--font-mono); color: var(--muted-foreground); }
+  .cp-key span:first-child { grid-column: 2; }
+  @keyframes cpUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 900px) { .cp-grid { grid-template-columns: 1fr; gap: 36px; } .cp-win { transform: none; } }
+  @media (max-width: 480px) { .cp-row, .cp-key { grid-template-columns: 1fr repeat(3, 48px); } }
+</style>

@@ -78,6 +78,12 @@ FIELD_GUIDE = "https://www.learnbiomimicry.com/fieldguide"
 # the Practitioner Programme, and one quieter option, the Short Course Set.
 PRACTITIONER = "https://www.learnbiomimicry.com/biomimicry-practitioner-programme"
 SHORT_COURSES = "https://www.learnbiomimicry.com/short-courses"
+# Biomimicry for Claude: the landing page (on the examples site) and the connector link.
+# Keep in step with CLAUDE in src/lib/config.js.
+CLAUDE_PAGE = CASE_BASE + "biomimicry-for-claude/"
+CLAUDE_URL = "https://connect.learnbiomimicry.com/mcp"
+# The header shared with examples.learnbiomimicry.com (one file, both sites).
+SHARED = os.path.join(ROOT, "src", "shared")
 # Page names in the local demo, and their clean URLs on the public site.
 ROUTES = {"index": ("index.html", "/"), "claude": ("claude.html", "/in-claude/")}
 
@@ -198,7 +204,7 @@ footer.foot{background:var(--brand);color:#cfe3ee;padding-block:28px;font-size:1
 
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&'
-         'family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">')
+         'family=JetBrains+Mono:wght@400&family=Lato:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;500&display=swap" rel="stylesheet">')
 
 
 SIGNUP_URL = "https://johscicbgjmvxbwlzyat.supabase.co/functions/v1/signup"
@@ -287,24 +293,71 @@ def logo_src():
         return "data:image/png;base64," + base64.b64encode(f.read()).decode()
 
 
+def shared_header():
+    """The header from src/shared/site-header.html, with Nature's Solutions marked as this site."""
+    with open(os.path.join(SHARED, "site-header.html"), encoding="utf-8") as f:
+        h = f.read()
+    with open(os.path.join(SHARED, "site-header.css"), encoding="utf-8") as f:
+        css = f.read()
+    h = h.split("-->", 1)[1].lstrip()
+    for k, v in (("{{LOGO}}", "/logo.png"), ("{{BADGE}}", ""), ("{{ON_EXAMPLES}}", ""),
+                 ("{{ON_SOLUTIONS}}", 'aria-current="page"'), ("{{ON_CLAUDE}}", "")):
+        h = h.replace(k, v)
+    return "<style>%s</style>%s" % (css, h)
+
+
+CLAUDE_PROMO_CSS = """
+.cpx{border:1px solid var(--border);border-radius:20px;background:radial-gradient(ellipse at 90% 0%,rgba(168,218,220,.45),transparent 55%),var(--surface);padding:28px;display:grid;gap:26px;align-items:center;margin:28px 0 6px}
+@media(min-width:900px){.cpx{grid-template-columns:1.1fr 1fr;padding:34px 38px}}
+.cpx .new{font-family:var(--mono);font-size:12px;color:var(--deep);display:flex;align-items:center;gap:8px}
+.cpx .new b{background:#FF6362;color:#fff;border-radius:99px;padding:1px 9px;font-weight:400;font-size:11px}
+.cpx h2{font-size:clamp(24px,3vw,32px);color:var(--deep);margin:10px 0}
+.cpx p.l{color:var(--muted);max-width:34rem}
+.cpx .acts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:18px}
+.cpx .acts .btn{background:#0A4564;padding:12px 22px;font-size:15px}
+.cpx .acts a.more{color:var(--deep);font-weight:600;font-size:14px;text-decoration:none}
+.cpx .win{background:#FAF9F7;border:1px solid #e9e4de;border-radius:16px;padding:16px;display:grid;gap:10px;font-size:14px;color:#231F20;box-shadow:0 30px 60px -36px rgba(10,69,100,.5)}
+.cpx .u{justify-self:end;background:#EDE9E3;border-radius:14px;padding:6px 14px}
+.cpx .c b{display:block;font-weight:600;margin-bottom:6px}
+.cpx .c ol{margin:0;padding-left:18px;color:#3b4650}.cpx .c li{margin:4px 0}
+.cpx .c span{font-family:var(--mono);font-size:11px;border-radius:99px;padding:1px 8px;margin-left:4px;background:#E3F1E8;color:#2f6b45}
+"""
+
+
+def claude_promo(items, track="solutions-claude"):
+    """The Biomimicry for Claude push, same message as the examples site's ClaudePromo.
+    The mock answer is built from real solutions in this build, best evidence first."""
+    words = ("clean", "dirt", "foul", "repel", "self-clean")
+    hits = [it for it in items if any(w in (it["m"]["name"] + " " + (it["m"].get("summary") or "")).lower() for w in words)]
+    hits.sort(key=lambda it: (it["tier"] != "Proven", -(it["e"].get("confidence_points") or 0)))
+    lis = "".join("<li>%s, from %s<span>%s</span></li>" % (e(it["m"]["name"]), e(org_line_text(it)) or "nature",
+                                                        e(it["e"].get("confidence_level") or "")) for it in hits[:3])
+    mock = ("<div class=\"win\" aria-hidden=\"true\"><p class=\"u\">How might nature help us keep a surface clean without chemicals?</p>"
+            "<div class=\"c\"><b>Here are the strongest matches in Explora, best evidence first:</b><ol>%s</ol></div></div>" % lis) if lis else ""
+    return ("<style>%s</style><section class=\"cpx\"><div><p class=\"new\"><b>New</b> Biomimicry for Claude</p>"
+            "<h2>Ask Claude how nature would solve it</h2>"
+            "<p class=\"l\">Add Explora to Claude for free. Claude helps you find a problem worth solving, then shows how nature has "
+            "already solved something similar, with the organism and real examples from Learn Biomimicry's examples library.</p>"
+            "<div class=\"acts\"><a class=\"btn\" href=\"%s#add\" data-track=\"%s-add\">Add Explora to Claude</a>"
+            "<a class=\"more\" href=\"%s\" data-track=\"%s-learn\">How it works &rarr;</a></div></div>%s</section>"
+            ) % (CLAUDE_PROMO_CSS, CLAUDE_PAGE, track, CLAUDE_PAGE, track, mock)
+
+
 def site_page(title, body, path, description, on=""):
     """A public page: real title, description, canonical and Open Graph tags, no demo labels."""
     canonical = SITE_URL + path
-    nav = '<a href="/" class="%s">Nature\'s Solutions</a><a href="/in-claude/" class="%s">In Claude</a><a href="%s">Case studies</a>' % (
-        "on" if on == "m" else "", "on" if on == "c" else "", CASE_BASE)
     full = title if title == SITE_NAME else "%s | %s" % (title, SITE_NAME)
     return """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">
 <meta property="og:type" content="website"><meta property="og:site_name" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s">
 <link rel="icon" href="/favicon.ico" sizes="any">%s<style>%s</style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo.png" alt="Learn Biomimicry" width="121" height="30"><span class="prod">Explora</span></a>
-<nav class="main">%s</nav></div></header>
+%s
 %s
 <footer class="foot"><div class="wrap"><p><b>Explora, by Learn Biomimicry.</b> Nature's solutions, searchable by people and AI.</p>
-<p style="margin-top:8px"><a href="%s">Case studies</a> · <a href="%s">Free Field Guide to Biomimicry</a> · <a href="%s">Biomimicry Practitioner Programme</a> · <a href="https://www.learnbiomimicry.com">learnbiomimicry.com</a></p>
+<p style="margin-top:8px"><a href="%s">Biomimicry examples</a> · <a href="%s">Biomimicry for Claude</a> · <a href="%s">Free Field Guide to Biomimicry</a> · <a href="%s">Biomimicry Practitioner Programme</a> · <a href="https://www.learnbiomimicry.com">learnbiomimicry.com</a></p>
 <p style="margin-top:8px">Shared under CC BY-NC 4.0. Paper evidence and function names adapted from NASA PeTaL (public domain), credit NASA.</p></div></footer>
 </body></html>""" % (e(full), e(description[:300]), e(canonical), e(SITE_NAME), e(full), e(description[:300]), e(canonical),
-                     FONTS, CSS, nav, body, CASE_BASE, FIELD_GUIDE, PRACTITIONER)
+                     FONTS, CSS, shared_header(), body, CASE_BASE, CLAUDE_PAGE, FIELD_GUIDE, PRACTITIONER)
 
 
 def cta_panel():
@@ -312,7 +365,9 @@ def cta_panel():
     return ('<div class="panel"><p class="overline">Apply it to your own challenge</p><h3>Biomimicry Practitioner Programme</h3>'
             '<p style="font-size:14px;margin-bottom:12px">Six months, part-time, with a mentor: take a real problem from challenge to a nature-inspired design.</p>'
             '<a class="btn" href="%s">See the Practitioner Programme</a>'
-            '<p style="font-size:14px;margin-top:12px">New to biomimicry? <a href="%s" style="color:var(--steel)">Start with the Short Course Set</a></p></div>') % (PRACTITIONER, SHORT_COURSES)
+            '<p style="font-size:14px;margin-top:12px">New to biomimicry? <a href="%s" style="color:var(--steel)">Start with the Short Course Set</a></p></div>'
+            '<div class="panel"><p class="overline">New: Biomimicry for Claude</p><p style="font-size:14px;margin-top:6px">Ask Claude how nature would solve your own challenge, '
+            'with answers from Explora. <a href="%s" style="color:var(--steel);font-weight:600">Add Explora to Claude</a>, free.</p></div>') % (PRACTITIONER, SHORT_COURSES, CLAUDE_PAGE)
 
 
 def page(title, body, depth=0, on="", bare=False, path="/", description=""):
@@ -540,7 +595,7 @@ def index_page(items):
 <div class="chips"><button class="chip tier on" data-t="">Everything</button><button class="chip tier" data-t="Proven">Proven in a product (%d)</button><button class="chip tier" data-t="Researched">From research (%d)</button></div>
 <div class="chips"><button class="chip cf on" data-c="">Any confidence</button><button class="chip cf" data-c="High">High confidence (%d)</button><button class="chip cf" data-c="Medium">Medium (%d)</button><button class="chip cf" data-c="Low">Low (%d)</button></div>
 </div></div>
-<div class="wrap"><div class="bar"><p class="overline" id="count" style="scroll-margin-top:110px"></p><a class="btn line" href="%s">See it in Claude</a></div>
+<div class="wrap">%s<div class="bar"><p class="overline" id="count" style="scroll-margin-top:110px"></p><a class="btn line" href="%s">Use it in Claude</a></div>
 <div class="grid" id="grid">%s</div><p id="none" hidden style="padding-bottom:60px">No solutions match that yet. Try one simple word, like water, cooling or drag.</p>%s</div>
 <script>
 const T=%s;const cards=[...document.getElementById('grid').querySelectorAll('.card')];let conf='',tier='';
@@ -557,7 +612,8 @@ document.getElementById('q').addEventListener('input',run);
 document.querySelectorAll('.chip.cf').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip.cf').forEach(x=>x.classList.remove('on'));b.classList.add('on');conf=b.dataset.c;run()});
 document.querySelectorAll('.chip.tier').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip.tier').forEach(x=>x.classList.remove('on'));b.classList.add('on');tier=b.dataset.t;run()});
 run();
-</script>""" % (len(items), tiers["Proven"], tiers["Researched"], counts["High"], counts["Medium"], counts["Low"], link("claude"), "".join(cards),
+</script>""" % (len(items), tiers["Proven"], tiers["Researched"], counts["High"], counts["Medium"], counts["Low"],
+         claude_promo(items) if SITE else "", CLAUDE_PAGE if SITE else link("claude"), "".join(cards),
          ('<div class="side" style="padding-bottom:60px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">%s</div>' % cta_panel()) if SITE else "",
          json.dumps(data))
     desc = ("%d of nature's solutions, each with how it works, the organism behind it, how sure we are and real examples. "
@@ -612,12 +668,13 @@ def build_site(items, funcs):
     import shutil
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
-    urls = ["/", "/in-claude/"]
+    urls = ["/"]
     for it in items:
         write(os.path.join(OUT, "solutions", it["m"]["slug"], "index.html"), mechanism_page(it, funcs))
         urls.append(href(it))
     write(os.path.join(OUT, "index.html"), index_page(items))
-    write(os.path.join(OUT, "in-claude", "index.html"), claude_page(items))
+    # The old mock-up moved: the examples site's landing page owns "biomimicry for Claude".
+    write(os.path.join(OUT, "_redirects"), "/in-claude/ %s 301\n/in-claude %s 301\n" % (CLAUDE_PAGE, CLAUDE_PAGE))
     write(os.path.join(OUT, "404.html"), page("Page not found", '<div class="wrap" style="padding-block:60px"><h1 style="color:var(--deep)">We could not find that page</h1>'
                                               '<p style="margin-top:12px"><a class="btn" href="/">See all nature&#39;s solutions</a></p></div>', path="/404.html"))
     today = time.strftime("%Y-%m-%d")

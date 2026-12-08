@@ -1,0 +1,16 @@
+---
+// The shared header (src/shared/site-header.html), also used by explora.learnbiomimicry.com.
+import raw from "../shared/site-header.html?raw";
+import css from "../shared/site-header.css?raw";
+const { active = "examples" } = Astro.props; // "examples" | "claude"
+const on = (k) => (active === k ? 'aria-current="page"' : "");
+const html = raw
+  .replace(/<!--[\s\S]*?-->\n?/, "")
+  .replaceAll("{{LOGO}}", "/images/logo.png")
+  .replaceAll("{{BADGE}}", '<span class="lbh-badge" title="This site is new. Tell us what you think.">Beta</span>')
+  .replaceAll("{{ON_EXAMPLES}}", on("examples"))
+  .replaceAll("{{ON_SOLUTIONS}}", "")
+  .replaceAll("{{ON_CLAUDE}}", on("claude"));
+---
+<style is:global set:html={css}></style>
+<Fragment set:html={html} />

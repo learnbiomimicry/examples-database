@@ -5,10 +5,9 @@
 import Base from "../layouts/Base.astro";
 import Card from "../components/Card.astro";
 import Pills from "../components/Pills.astro";
+import ClaudePromo from "../components/ClaudePromo.astro";
 import { getExamples, facetValues, facetUrl, LEVELS } from "../lib/data.js";
-import { OFFERS } from "../lib/config.js";
-import { win, steps } from "../lib/timely.js";
-import { SITE, CTA } from "../lib/config.js";
+import { SITE } from "../lib/config.js";
 
 const examples = await getExamples();
 const bySlug = new Map(examples.map((e) => [e.slug, e]));
@@ -24,19 +23,21 @@ const LEVEL_CONFIG = {
 };
 const levelSets = LEVELS.map((l) => ({ level: l, items: examples.filter((e) => e.levels.includes(l)).slice(0, 6) }));
 
+// Stories carousel: nature photos with the old social-post text removed (public/images/stories/,
+// 720 x 960). Each story links to the case study whose images it uses.
 const STORIES = [
-  ["velcro-burdock-hooks", "How a Walk in the Alps Gave Us Velcro"],
-  ["shinkansen-kingfisher-beak", "The Bullet Train That Learned to Fly Like a Kingfisher"],
-  ["sharkskin-anti-fouling", "Sharkskin: Fighting Bacteria Without Chemicals"],
-  ["lotus-leaf-self-cleaning", "The Lotus Flower That Cleans Itself"],
-  ["morpho-butterfly-structural-colour", "Butterfly Wings and Colour Without Dye"],
-  ["spider-silk-stronger-steel", "Spider Silk: Stronger Than Steel"],
-  ["eastgate-centre-termite-cooling", "Termite Mounds Reinventing Air Conditioning"],
-  ["whale-fin-wind-turbines", "How Whale Fins Are Transforming Wind Energy"],
-  ["gecko-dry-adhesive", "The Gecko's Dry Adhesive"],
-].map(([slug, title]) => ({ e: bySlug.get(slug), title })).filter((s) => s.e && (s.e.image || s.e.image2));
+  ["velcro-burdock-hooks", "How a Walk in the Alps Gave Us Velcro", "Burdock burrs"],
+  ["shinkansen-kingfisher-beak", "The Bullet Train That Learned From a Kingfisher", "Kingfisher, owl and penguin"],
+  ["gecko-dry-adhesive", "How Gecko Feet Stick Without Glue", "Tokay gecko"],
+  ["eastgate-centre-termite-cooling", "Termite Mounds and the Building That Cools Itself", "African termites"],
+  ["whale-fin-wind-turbines", "How Whale Fins Are Transforming Wind Energy", "Humpback whale"],
+  ["slips-pitcher-plant", "The Pitcher Plant Behind Surfaces Nothing Sticks To", "Pitcher plant"],
+  ["sharkskin-lzr-swimsuit", "The Shark Skin Swimsuit That Changed Olympic Swimming", "Shark"],
+  ["spider-silk-stronger-steel", "Spider Silk: Stronger Than Steel", "Orb-weaver spider"],
+].map(([slug, title, org]) => ({ e: bySlug.get(slug), title, org, img: `/images/stories/${slug}.jpg` })).filter((s) => s.e);
 
-// Cover photos are Explora's featured-list images (nature photography, no text).
+// Cover photos (720 x 960, no text): public/images/lists/. Engineering, product design and
+// materials use the cleaned case study photos (Shinkansen, Velcro, Sparxell's berries).
 const lists = [
   ["Top Biomimicry Examples for Architecture", "interest", "architecture", "architecture"],
   ["Top Biomimicry Examples for Product Design", "interest", "product-design", "product-design"],
@@ -48,13 +49,6 @@ const lists = [
   const pool = key ? (facetValues(examples, key).find((v) => v.slug === slug)?.items ?? []) : examples;
   return pool.length ? { label, href: key ? facetUrl(key, slug) : "#best", img: `/images/lists/${img}.jpg`, count: pool.length } : null;
 }).filter(Boolean);
-
-const GUIDES = [
-  { sub: "Your Guide to", title: "A Field Guide to Biomimicry", tag: "Free eBook", href: CTA.fieldGuide.href, img: "/images/guides/field-guide.jpg" },
-  { sub: "Your Guide to", title: "Biomimicry Short Courses", tag: "Courses", href: CTA.courses.href, img: "/images/guides/short-courses.jpg" },
-  { sub: "Your Guide to", title: "The Best Biomimicry Educator Resources", tag: "Teaching", href: "https://www.learnbiomimicry.com/blog/best-biomimicry-educator-resources", img: "/images/guides/educators.jpg" },
-  { sub: "Your next step", title: "Biomimicry Practitioner Programme", tag: "Programme", href: OFFERS.practitioner.href, img: "/images/programmes/programme-practitioner.jpg", track: "home-guides-practitioner" },
-];
 
 // Example of the Day: picked at build time, then (re)picked in the browser by date.
 const dayPool = examples.filter((e) => e.image && e.image2).map((e) => ({
@@ -151,7 +145,8 @@ const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", na
       </div>
     </section>
 
-    <div class="container"><div class="rule"></div></div>
+    <!-- BIOMIMICRY FOR CLAUDE -->
+    <ClaudePromo track="home-claude" />
 
     <!-- LEVELS -->
     <section class="block" id="levels" data-levels-section>
@@ -195,19 +190,25 @@ const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", na
     <!-- STORIES -->
     {STORIES.length > 0 && (
       <section class="block reveal">
-        <div class="container carousel-head">
-          <p class="overline">How it happened</p>
-          <h2>Stories of the Nature Inspired</h2>
+        <div class="container carousel-head carousel-head-row">
+          <div>
+            <p class="overline">How it happened</p>
+            <h2>Stories of the Nature Inspired</h2>
+          </div>
+          <div class="car-nav" aria-hidden="true">
+            <button type="button" data-car-prev="stories" tabindex="-1">&larr;</button>
+            <button type="button" data-car-next="stories" tabindex="-1">&rarr;</button>
+          </div>
         </div>
-        <div class="carousel">
+        <div class="carousel" data-car="stories">
           {STORIES.map((s) => (
-            <a class="tall-card" href={`/${s.e.slug}/`}>
-              <img src={s.e.image || s.e.image2} alt={s.title} loading="lazy" decoding="async" />
+            <a class="tall-card story" href={`/${s.e.slug}/`}>
+              <img src={s.img} alt={`${s.org}: the nature behind ${s.e.title}`} width="720" height="960" loading="lazy" decoding="async" />
               <div class="tall-shade"></div>
+              <span class="story-tag">{s.org}</span>
               <div class="tall-copy">
-                <p class="tall-over">{s.e.organism}</p>
                 <h3>{s.title}</h3>
-                <span class="tall-link">Read story <span aria-hidden="true">&rarr;</span></span>
+                <span class="tall-link">Read the story <span aria-hidden="true">&rarr;</span></span>
               </div>
             </a>
           ))}
@@ -219,19 +220,25 @@ const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", na
 
     <!-- FEATURED LISTS -->
     <section class="block reveal">
-      <div class="container carousel-head">
-        <p class="overline">Featured Lists</p>
-        <h2>Featured Lists</h2>
+      <div class="container carousel-head carousel-head-row">
+        <div>
+          <p class="overline">Featured Lists</p>
+          <h2>The Best Biomimicry, by Field</h2>
+        </div>
+        <div class="car-nav" aria-hidden="true">
+          <button type="button" data-car-prev="lists" tabindex="-1">&larr;</button>
+          <button type="button" data-car-next="lists" tabindex="-1">&rarr;</button>
+        </div>
       </div>
-      <div class="carousel">
+      <div class="carousel" data-car="lists">
         {lists.map((l) => (
-          <a class="tall-card wide" href={l.href}>
-            {l.img && <img src={l.img} alt={l.label} loading="lazy" decoding="async" />}
+          <a class="tall-card list" href={l.href}>
+            <img src={l.img} alt="" width="720" height="960" loading="lazy" decoding="async" />
             <div class="tall-shade"></div>
+            <span class="list-count"><b>{l.count}</b> examples</span>
             <div class="tall-copy">
-              <p class="tall-over">Featured list &middot; {l.count} examples</p>
               <h3>{l.label}</h3>
-              <span class="tall-link">Explore list <span aria-hidden="true">&rarr;</span></span>
+              <span class="tall-link">Explore the list <span aria-hidden="true">&rarr;</span></span>
             </div>
           </a>
         ))}
@@ -272,44 +279,6 @@ const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", na
       </section>
     )}
 
-    <!-- FIELD GUIDE -->
-    <section class="block reveal">
-      <div class="container carousel-head">
-        <p class="overline">Field Guide</p>
-        <h2>Your Biomimicry Field Guide</h2>
-      </div>
-      <div class="carousel">
-        {GUIDES.map((g) => (
-          <a class="tall-card guide" href={g.href} data-track={g.track}>
-            <img src={g.img} alt="" loading="lazy" decoding="async" />
-            <div class="tall-shade"></div>
-            <span class="guide-tag">{g.tag}</span>
-            <div class="tall-copy">
-              <p class="tall-over guide-over">{g.sub}</p>
-              <h3>{g.title}</h3>
-              <span class="tall-link">Read guide <span aria-hidden="true">&rarr;</span></span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <!-- CLOSING CTA -->
-    <section class="closing reveal">
-      <div class="container closing-grid">
-        <div>
-          <p class="overline closing-over">{OFFERS.practitioner.name}</p>
-          <h2>Bring a challenge from your work, and solve it the way nature would</h2>
-          <p class="closing-sub">In the Practitioner Programme you take a real challenge from your work and design a nature-inspired solution, with mentors, over {OFFERS.practitioner.duration}.</p>
-        </div>
-        <div class="closing-actions">
-          <a class="closing-btn" href={OFFERS.practitioner.href} data-track="home-closing-practitioner">
-            {steps(OFFERS.practitioner.cohorts).map((c) => <span {...win(c.from, c.until)}>{c.item ? `Join the ${c.item.month} cohort` : "Join the next cohort"}</span>)}
-          </a>
-          <a class="closing-link" href={OFFERS.shortCourses.href} data-track="home-closing-short-courses">Or start with the Short Course Set &rarr;</a>
-        </div>
-      </div>
-    </section>
   </main>
 </Base>
 
@@ -471,6 +440,15 @@ const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", na
   }
   document.querySelectorAll("[data-level-tab]").forEach((b) => b.addEventListener("click", () => setLevel(b.dataset.levelTab)));
 
+  // Carousel arrows (desktop): scroll one card at a time.
+  document.querySelectorAll("[data-car-prev],[data-car-next]").forEach((b) => b.addEventListener("click", () => {
+    const name = b.dataset.carPrev || b.dataset.carNext;
+    const car = document.querySelector(`[data-car="${name}"]`);
+    const card = car?.querySelector(".tall-card");
+    if (!car || !card) return;
+    car.scrollBy({ left: (card.offsetWidth + 16) * (b.dataset.carPrev ? -1 : 1), behavior: "smooth" });
+  }));
+
   // Example of the Day, chosen by today's date in the visitor's browser
   const eotd = document.querySelector("[data-eotd]");
   if (eotd) {
@@ -557,10 +535,10 @@ const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", na
   .carousel-head { margin-bottom: 40px; }
   .carousel-head .overline { margin-bottom: 12px; }
   .carousel-head h2 { font-size: clamp(1.9rem, 4vw, 3rem); }
-  .carousel { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; scroll-snap-type: x mandatory; scrollbar-width: none; padding-left: max(16px, calc((100vw - 1280px) / 2 + 32px)); padding-right: max(16px, calc((100vw - 1280px) / 2 + 32px)); }
+  .carousel { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; scroll-snap-type: x mandatory; scrollbar-width: none; padding-left: max(16px, calc((100vw - 1280px) / 2 + 32px)); padding-right: max(16px, calc((100vw - 1280px) / 2 + 32px)); scroll-padding-inline: max(16px, calc((100vw - 1280px) / 2 + 32px)); }
   .carousel::-webkit-scrollbar { display: none; }
   .tall-card { position: relative; flex: none; width: 320px; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; scroll-snap-align: start; text-decoration: none; background: var(--lb-deep); }
-  .tall-card.wide { width: 340px; }
+  
   .tall-card img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s; color: transparent; }
   .tall-card:hover img { transform: scale(1.04); }
   .tall-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.74) 0%, rgba(0,0,0,0.14) 52%, transparent 100%); }
@@ -569,9 +547,17 @@ const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", na
   .tall-copy h3 { font-family: var(--font-head); font-weight: 700; font-size: 22px; line-height: 1.25; color: rgba(255,255,255,0.96); margin-bottom: 12px; }
   .tall-link { display: inline-flex; gap: 6px; font-size: 12px; color: var(--lb-aqua); transition: gap .3s; }
   .tall-card:hover .tall-link { gap: 10px; }
-  .guide-tag { position: absolute; top: 20px; left: 20px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.03em; color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 999px; padding: 3px 10px; }
-  .guide-over { color: rgba(168,218,220,0.8); }
-  .guide .tall-shade { background: linear-gradient(to top, rgba(10,30,45,0.88) 0%, rgba(10,30,45,0.45) 55%, rgba(10,30,45,0.15) 100%); }
+  .carousel-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .car-nav { display: flex; gap: 8px; }
+  .car-nav button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border); background: #fff; color: var(--primary); font-size: 16px; transition: all .2s; }
+  .car-nav button:hover { border-color: var(--primary); background: var(--primary); color: #fff; }
+  @media (max-width: 760px) { .car-nav { display: none; } }
+  .tall-card { box-shadow: 0 18px 40px -26px rgba(10,30,45,0.6); transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+  .tall-card:hover { transform: translateY(-4px); box-shadow: 0 26px 50px -24px rgba(10,30,45,0.6); }
+  .story .tall-shade { background: linear-gradient(to top, rgba(6,20,30,0.85) 0%, rgba(6,20,30,0.35) 38%, rgba(6,20,30,0) 62%); }
+  .story-tag, .list-count { position: absolute; top: 16px; left: 16px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.02em; color: #fff; background: rgba(6,20,30,0.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 4px 11px; }
+  .list-count b { font-weight: 500; }
+  .list .tall-shade { background: linear-gradient(to top, rgba(10,45,66,0.92) 0%, rgba(10,45,66,0.5) 40%, rgba(10,45,66,0) 66%); }
   @media (max-width: 640px) { .tall-card, .tall-card.wide { width: 78vw; } }
 
   .eotd { background: var(--surface); padding: 80px 0; }

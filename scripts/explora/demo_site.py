@@ -40,7 +40,9 @@ OUT = os.path.join(ROOT, "demo")
 # Learn Biomimicry Design System semantic colours. Low is slate, not red: it means
 # "little evidence yet", not "wrong".
 CONF_COLOUR = {"High": "#2f8a57", "Medium": "#b7791f", "Low": "#566672"}
-LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "lb-logo-long.png")
+# The Explora logo, the primary logo for Explora pages (see ~/Documents/Explora/assets/logos/explora/README.md).
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+LOGO = os.path.join(ASSETS, "explora-logo-horizontal.png")
 CRIT = [("lf_biomimicry_link", "Biomimicry link"), ("lf_ease_of_application", "Ease of application"),
         ("lf_wide_applicability", "Wide applicability"), ("lf_life_friendly_fit", "Life-friendly fit"),
         ("lf_benefit_to_humanity", "Benefit to humanity")]
@@ -296,8 +298,8 @@ def site_page(title, body, path, description, on=""):
     return """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>%s</title><meta name="description" content="%s"><link rel="canonical" href="%s">
 <meta property="og:type" content="website"><meta property="og:site_name" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s">
-<link rel="icon" href="/favicon.ico" sizes="any">%s<style>%s</style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo.png" alt="Learn Biomimicry" width="121" height="30"><span class="prod">Explora</span></a>
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">%s<style>%s</style></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo.png" alt="Explora" width="119" height="30"></a>
 <nav class="main">%s</nav></div></header>
 %s
 <footer class="foot"><div class="wrap"><p><b>Explora, by Learn Biomimicry.</b> Nature's solutions, searchable by people and AI.</p>
@@ -321,11 +323,11 @@ def page(title, body, depth=0, on="", bare=False, path="/", description=""):
     up = "../" * depth
     doc = """<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>%s | Explora demo</title><meta name="claude:viewport-fit-sides" content="cover">%s<style>%s</style></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="%sindex.html"><img src="%s" alt="Learn Biomimicry"><span class="prod">Explora</span><span class="tag">Demo</span></a>
+<header class="top"><div class="wrap"><a class="brand" href="%sindex.html"><img src="%s" alt="Explora"><span class="tag">Demo</span></a>
 <nav class="main"><a href="%sindex.html" class="%s">Nature's Solutions</a><a href="%sclaude.html" class="%s">In Claude</a><a href="https://examples.learnbiomimicry.com/">Case studies</a></nav></div></header>
 <div class="demo-note"><div class="wrap">Private preview built from the enriched Supabase data on %s. Patents and opportunity status arrive on day 3.</div></div>
 %s
-<footer class="foot"><div class="wrap">Explora by Learn Biomimicry. Paper evidence from NASA PeTaL (public domain), credit NASA. Function taxonomy adapted from NASA PeTaL.</div></footer>
+<footer class="foot"><div class="wrap">Explora, by Learn Biomimicry. Paper evidence from NASA PeTaL (public domain), credit NASA. Function taxonomy adapted from NASA PeTaL.</div></footer>
 </body></html>""" % (e(title), FONTS, CSS, up, logo_src(), up, "on" if on == "m" else "", up, "on" if on == "c" else "",
                      time.strftime("%-d %B %Y"), body)
     if bare:
@@ -625,6 +627,9 @@ def build_site(items, funcs):
         "<url><loc>%s%s</loc><lastmod>%s</lastmod></url>" % (SITE_URL, u, today) for u in urls))
     write(os.path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n" % SITE_URL)
     shutil.copy(LOGO, os.path.join(OUT, "logo.png"))
+    # The Explora mark as the favicon and touch icon (favicon.ico is the old fallback).
+    shutil.copy(os.path.join(ASSETS, "explora-mark-32.png"), os.path.join(OUT, "favicon.png"))
+    shutil.copy(os.path.join(ASSETS, "explora-mark-180.png"), os.path.join(OUT, "apple-touch-icon.png"))
     fav = os.path.join(ROOT, "public", "favicon.ico")
     if os.path.exists(fav):
         shutil.copy(fav, os.path.join(OUT, "favicon.ico"))

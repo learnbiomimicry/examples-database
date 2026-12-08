@@ -70,6 +70,8 @@ const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", na
   <!-- HERO -->
   <section class="hero">
     <div class="hero-glow" aria-hidden="true"></div>
+    <img class="hero-art hero-art-left" src="/images/levels/whale.jpg" alt="" aria-hidden="true" width="640" height="370" decoding="async" fetchpriority="low" />
+    <img class="hero-art hero-art-right" src="/images/levels/mushroom.jpg" alt="" aria-hidden="true" width="1200" height="693" decoding="async" fetchpriority="low" />
     <div class="container hero-inner">
       <p class="overline fade-up">The Biomimicry Examples Database</p>
       <h1 class="fade-up-1">Discover Nature's Best Designs</h1>
@@ -489,6 +491,14 @@ const jsonLd = { "@context": "https://schema.org", "@type": "CollectionPage", na
   .hero { position: relative; padding: 56px 0 40px; overflow: hidden; }
   .hero-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 90%, rgba(52,152,219,0.10), transparent 65%); pointer-events: none; }
   .hero-inner { position: relative; text-align: center; }
+  /* Dotted whale (left) and mushroom (right), the same drawings as the Form and Process cards.
+     multiply drops their white backgrounds; the mask fades the edges into the page. */
+  .hero-art { position: absolute; top: 50%; height: auto; mix-blend-mode: multiply; opacity: .55; user-select: none; pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 55%, transparent 100%); }
+  .hero-art-left { left: -2vw; width: clamp(240px, 30vw, 520px); transform: translateY(-50%); }
+  .hero-art-right { right: -3vw; width: clamp(260px, 32vw, 560px); transform: translateY(-45%); }
+  @media (max-width: 1100px) { .hero-art { opacity: .32; } }
+  @media (max-width: 760px) { .hero-art { display: none; } }
   .hero .overline { margin-bottom: 12px; letter-spacing: 0.22em; }
   .hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-bottom: 16px; }
   .hero-sub { max-width: 36rem; margin: 0 auto 32px; color: var(--muted-foreground); font-size: 16px; }

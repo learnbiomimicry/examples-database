@@ -6,6 +6,15 @@
 - The 18 Nov version is revision 116 of the same doc. A copy is in [archive/STRATEGY-2026-11-18.md](archive/STRATEGY-2026-11-18.md).
 - Where this pointer and the full doc disagree, the full doc wins.
 
+## Update, 1 Dec 2026
+
+These override the dates, gates and build rule below:
+- The 8 Jan 2027 date for Project Finder 1.0 is dropped.
+- "The next tool starts only when the last one is in use" is now a guideline: build progressively, but nothing waits on usage numbers.
+- The 60% Xenopus condition for Release 2 is dropped. Step 2 (find nature's solutions) starts now, linked to Step 1 by a root cause step ("Dig in").
+- Pace: Claude Code works flat out; Alistair gives about four hours a day.
+- Build brief: [dig-in-and-nature-build-brief.md](dig-in-and-nature-build-brief.md), with the [3 Dec addendum](dig-in-and-nature-build-brief-addendum.md), which wins where they disagree.
+
 ## The bet
 
 Give the knowledge and the tool away; sell the guidance and the outcome. In 2027 Explora earns through the Practitioner and Educator Programmes and the Sprints, not through software sales.
@@ -23,8 +32,8 @@ Give the knowledge and the tool away; sell the guidance and the outcome. In 2027
    - Three free reads, then email.
    - No million-mechanism target, no contribution system, no patent layer.
 2. **Explora Connector for Claude.** Tools are released in curriculum order, one at a time:
-   - **Release 1:** Project Finder 1.0 (per the v0.3 brief) by 8 Jan 2027.
-   - **Release 2:** find nature's solutions. This starts only after 60% of Xenopus learners have used the Finder.
+   - **Release 1:** Project Finder 1.0 (per the v0.3 brief). Date dropped 1 Dec 2026.
+   - **Release 2:** find nature's solutions. Starting now (1 Dec 2026); the Xenopus condition is dropped.
    - **Then:**
      - mechanism to design principle
      - concept builder
@@ -46,7 +55,7 @@ Give the knowledge and the tool away; sell the guidance and the outcome. In 2027
 
 - Build only the knowledge and method layer. Claude is the model and the app. No own chat product; the Lovable build is retired as a product.
 - Every tool maps to a curriculum step and is opened in a live session.
-- The next tool starts only when the last one is in use.
+- Build progressively (a guideline since 1 Dec 2026, no longer a usage gate).
 
 ## Decisions confirmed by Alistair, 24 Nov 2026
 

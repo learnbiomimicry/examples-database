@@ -8,11 +8,13 @@ Read these before planning or building anything. Every build brief names the sec
 2. [docs/migration-brief.md](docs/migration-brief.md): **superseded 24 Nov**. The note at the top says which parts still hold (two-way links, free reads) and which don't (the move to explora.network).
 3. [docs/function-first-brief.md](docs/function-first-brief.md): the "How might nature help us…?" front door and the eight "I need to…" doors for nature's solutions.
 4. [docs/website-copy.md](docs/website-copy.md): draft copy for the home, Biomimicry for Claude and company pages, now on examples.learnbiomimicry.com. Lines marked [confirm] need Alistair's answer before going live.
+5. [docs/dig-in-and-nature-build-brief.md](docs/dig-in-and-nature-build-brief.md): the current connector build (1 Dec 2026): root cause ("Dig in"), Step 2 nature's solutions, and the Apple-quality widget design. Code is in `~/Documents/Explora/project-finder`; the doors data goes in this repo's Supabase migrations.
+6. [docs/dig-in-and-nature-build-brief-addendum.md](docs/dig-in-and-nature-build-brief-addendum.md): addendum of 3 Dec 2026, wins over the brief where they disagree: arrival question, Function / Fixed / Design focus, discovery tasks, thin-library source order, `proposed_solutions` review queue and duplicate cleaning before Phase 2.
 
 Build rules from the strategy:
 - Build only the knowledge and method layer; Claude is the model and the app.
 - Every tool maps to a curriculum step.
-- The next tool starts only when the last one is in use.
+- Build progressively: ship a tool, put it in use, then build on it. Since 1 Dec 2026 this is a guideline, not a gate (the 8 Jan date and the 60% Xenopus condition are dropped).
 
 Where things live:
 - Case studies and the connector, Skill and company pages: examples.learnbiomimicry.com.

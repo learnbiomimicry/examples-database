@@ -1,0 +1,96 @@
+---
+import Base from "../layouts/Base.astro";
+import { TOOLS } from "../lib/config.js";
+
+const link = TOOLS.exploraConnector.href;
+const steps = [
+  {
+    title: "Open Settings",
+    text: "In Claude, on the web or in the desktop app, click your name in the bottom left corner, then Settings.",
+    img: "/images/guides/add-explora/step-1-settings.png",
+    alt: "Claude's menu opened from the name in the bottom left corner, with Settings highlighted",
+  },
+  {
+    title: "Go to Connectors",
+    text: "In Settings, choose Connectors from the list on the left.",
+    img: "/images/guides/add-explora/step-2-connectors.png",
+    alt: "Claude's Settings page with Connectors selected in the list on the left",
+  },
+  {
+    title: "Add custom connector",
+    text: "Click Add custom connector. In the Name box, type Explora: Biomimicry for Claude (Claude may suggest another name: replace it). Paste your connector link from the top of this page, then click Add. Click Connect and sign in with your email when Explora asks.",
+    img: "/images/guides/add-explora/step-3-add-custom-connector.png",
+    alt: "The Add custom connector window in Claude, with the name Explora: Biomimicry for Claude and the connector link filled in",
+  },
+];
+---
+<Base
+  title="Add Explora to Claude"
+  description="Add Explora: Biomimicry for Claude in three steps, then ask Claude to help you find a biomimicry project. Free, and it takes about five minutes."
+  breadcrumbs={[{ name: "Home", href: "/" }, { name: "Add Explora to Claude", href: "/add-explora-to-claude/" }]}
+>
+  <section class="container setup">
+    <h1>Add Explora to Claude</h1>
+    <p class="lead">Explora brings Learn Biomimicry's method and nature's solutions into Claude. Add it once, in three steps, and it is there in every chat. It's free and takes about five minutes.</p>
+
+    <div class="link-box">
+      <p class="link-label" id="connector-label">Your connector link</p>
+      <div class="link-row">
+        <code id="connector-link" aria-labelledby="connector-label">{link}</code>
+        <button type="button" class="btn-outline" id="copy-link" data-track="add-explora-copy-link">Copy link</button>
+      </div>
+      <p class="link-hint">Copy it exactly: it ends in /mcp, with nothing after it.</p>
+      <p class="copied" id="copied" role="status" aria-live="polite"></p>
+    </div>
+
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="step">
+          <h2><span class="num">{i + 1}</span>{s.title}</h2>
+          <p>{s.text}</p>
+          <img src={s.img} alt={s.alt} loading="lazy" width="1200" height="750" onerror="this.hidden=true" />
+        </li>
+      ))}
+    </ol>
+
+    <div class="then">
+      <h2>Then, in a new chat, type:</h2>
+      <p class="prompt">biomimicry</p>
+      <p>Claude will ask what brings you here and take it from there. In about 45 minutes you'll have one problem worth solving and one small test to run this week.</p>
+    </div>
+
+    <p class="help">Stuck? <a href="mailto:hello@learnbiomimicry.com?subject=Adding%20Explora%20to%20Claude" data-track="add-explora-help">Email us and we'll help you get set up</a>.</p>
+  </section>
+
+  <script>
+    const btn = document.getElementById("copy-link");
+    const code = document.getElementById("connector-link");
+    const note = document.getElementById("copied");
+    btn?.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(code?.textContent?.trim() || ""); }
+      catch { const r = document.createRange(); if (code) r.selectNodeContents(code); getSelection()?.removeAllRanges(); getSelection()?.addRange(r); document.execCommand("copy"); }
+      if (note) note.textContent = "Link copied";
+    });
+  </script>
+</Base>
+
+<style>
+  .setup { max-width: 760px; padding: 56px 16px 72px; }
+  .setup h1 { margin-bottom: 12px; }
+  .lead { font-size: 18px; color: var(--muted-foreground); margin-bottom: 32px; }
+  .link-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 40px; }
+  .link-label { font-weight: 600; margin: 0 0 8px; }
+  .link-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .link-row code { flex: 1 1 260px; display: flex; align-items: center; min-height: 44px; padding: 8px 14px; overflow-wrap: anywhere; user-select: all; font-family: var(--font-mono); font-size: 15px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--foreground); }
+  .link-row button { min-height: 44px; }
+  .link-hint { margin: 8px 0 0; font-size: 14px; color: var(--muted-foreground); }
+  .copied { min-height: 1.4em; margin: 8px 0 0; font-size: 14px; color: var(--lb-moss); }
+  .steps { list-style: none; padding: 0; margin: 0 0 40px; display: grid; gap: 40px; }
+  .step h2 { display: flex; align-items: center; gap: 12px; font-size: 22px; margin-bottom: 8px; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--lb-deep); color: #fff; font-size: 16px; flex: none; }
+  .step img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; margin-top: 12px; background: var(--surface); }
+  .then { border-left: 4px solid var(--lb-web); padding: 4px 0 4px 20px; margin-bottom: 32px; }
+  .then h2 { font-size: 22px; margin-bottom: 8px; }
+  .prompt { font-family: var(--font-mono); font-size: 18px; background: var(--surface); border-radius: 8px; padding: 12px 16px; display: inline-block; margin-bottom: 12px; }
+  .help { color: var(--muted-foreground); }
+</style>

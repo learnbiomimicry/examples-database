@@ -88,6 +88,8 @@ export const EVENTS = {
 
 export const TOOLS = {
   explora: { name: "Explora", href: "https://explora.network" },
+  // The hosted connector link people paste into Claude, and the page that explains how.
+  exploraConnector: { href: "https://connect.learnbiomimicry.com/mcp", setup: "/add-explora-to-claude/" },
 };
 
 export const BETA = {

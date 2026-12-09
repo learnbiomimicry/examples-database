@@ -23,7 +23,7 @@ const FAQ = [
   ["Is it free?", "Yes. Adding Explora to Claude and using it is free. You need a Claude account; the free Claude plan can add one custom connector, and paid plans can add more."],
   ["Which Claude plans does it work on?", "Free, Pro and Max plans can add it themselves in a couple of minutes. On a Team or Enterprise plan, an owner of your organisation adds it once, then everyone can connect with their own account."],
   ["Does it work on my phone?", "Yes. Add it once on the web or in the desktop app, and it is there in the Claude app on your phone too, with your board saved."],
-  ["What does it save about me?", "When you connect, you sign in with your name and email so your problem board and Project Card are saved and you can come back to them. You can choose whether to get our newsletter."],
+  ["What does it save about me?", "When you connect, you sign in with your name and email, and type a code we email you, so only you can open your board. Your problem board and Project Card are saved so you can come back to them. You can choose whether to get our newsletter."],
   ["Will Claude read my old chats?", "Only if you say yes. Explora asks first whether it may look through your past chats for problems you've mentioned, and you can skip that and start fresh."],
   ["Where do the examples come from?", `From the ${examples.length} real biomimicry examples in this library, each traced from the organism to the design principle behind it, and from our checked nature's solutions at explora.learnbiomimicry.com.`],
   ["Does it work with other AI tools?", "Explora uses the Model Context Protocol, an open standard. We're starting with Claude and will add others once it works really well here."],
@@ -40,7 +40,7 @@ const jsonLd = [
       { "@type": "HowToStep", text: "Open Claude and go to Customize, then Connectors." },
       { "@type": "HowToStep", text: "Choose Add, then Add custom connector." },
       { "@type": "HowToStep", text: `Name it Explora and paste ${CLAUDE.url}, then add it.` },
-      { "@type": "HowToStep", text: "Click Connect and sign in with your name and email." },
+      { "@type": "HowToStep", text: "Click Connect, enter your name and email, then type the six-digit code we email you." },
       { "@type": "HowToStep", text: "Start a new chat and type: biomimicry" },
     ] },
 ];
@@ -116,13 +116,13 @@ const breadcrumbs = [{ name: "Examples", href: "/" }, { name: "Biomimicry for Cl
         <li><b>Open Connectors.</b> In Claude, go to <a href={CLAUDE.connectors} target="_blank" rel="noopener" data-track="claude-open-connectors">Customize, then Connectors</a>.</li>
         <li><b>Add a custom connector.</b> Choose <b>Add</b> (the + button), then <b>Add custom connector</b>.</li>
         <li><b>Paste the link.</b> Name it <b>Explora</b>, paste the connector link above, and click <b>Add</b>.</li>
-        <li><b>Connect.</b> Click <b>Connect</b> and sign in with your name and email, so your board is saved.</li>
+        <li><b>Connect.</b> Click <b>Connect</b>, enter your name and email, then type the six-digit code we email you. Your board is saved to that email.</li>
         <li><b>Start.</b> Open a new chat and type <code>biomimicry</code>. That's it.</li>
       </ol>
       <ol class="bc-howto" data-panel="team" hidden>
         <li><b>An owner adds it once.</b> An owner of your Claude organisation goes to <a href={CLAUDE.orgConnectors} target="_blank" rel="noopener">Organization settings, then Connectors</a>, chooses <b>Add</b>, then <b>Custom</b>, then <b>Web</b>.</li>
         <li><b>Paste the link.</b> They name it <b>Explora</b>, paste the connector link above and click <b>Add</b>.</li>
-        <li><b>Everyone connects.</b> Each person goes to <a href={CLAUDE.connectors} target="_blank" rel="noopener">Customize, then Connectors</a>, finds Explora (marked Custom), clicks <b>Connect</b> and signs in.</li>
+        <li><b>Everyone connects.</b> Each person goes to <a href={CLAUDE.connectors} target="_blank" rel="noopener">Customize, then Connectors</a>, finds Explora (marked Custom), clicks <b>Connect</b> and signs in with their email and the code we send them.</li>
         <li><b>Start.</b> Open a new chat and type <code>biomimicry</code>.</li>
       </ol>
       <p class="bc-note">Not seeing Explora in a chat? Click the <b>+</b> button in the message box, open <b>Connectors</b> and make sure Explora is switched on. Claude's own guide: <a href={CLAUDE.help} target="_blank" rel="noopener">adding a custom connector</a>.</p>

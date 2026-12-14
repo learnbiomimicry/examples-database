@@ -6,7 +6,8 @@
 // Videos: for now each clip plays from the copy Buffer stored when it was scheduled
 // (buffer-media-uploads). Before this goes live, upload each MP4 to the Supabase storage
 // bucket "example-videos" (or public/videos/ for files under 25 MB) and swap `video`
-// for the new address. `poster` is the still shown before the clip loads.
+// for the new address. `poster` is the still shown before the clip loads (null: first frame);
+// `size` is the clip's width and height, so tiles keep their shape while loading.
 //
 // Copy rules: no em dash, no all caps, no abbreviations, British spelling.
 
@@ -26,7 +27,7 @@ const S3 = "https://buffer-media-uploads.s3.amazonaws.com";
 // Order on the wall. `deep` names a case study in CASES below.
 export const CLIPS = [
   {
-    id: "photosynthesis", organism: "Water plant", filter: "light",
+    id: "photosynthesis", size: [460, 816], organism: "Water plant", filter: "light",
     hook: "Watch a leaf make oxygen, bubble by bubble.",
     caption: "Under water, the oxygen a plant gives off during photosynthesis becomes visible as a stream of tiny bubbles. Sunlight, water and carbon dioxide go in; sugar and oxygen come out. Almost every breath you take started like this.",
     video: `${S3}/63131d23e2468002bf16a6ee/6a0dc56aa1f04b16d3085766/1e7d8286ac478f73ec120cb2429b888c.original.webm`,
@@ -34,7 +35,7 @@ export const CLIPS = [
     stats: { reactions: 1321, comments: 63, shares: 150, impressions: 67463, date: "2026-09-24" },
   },
   {
-    id: "gecko", organism: "Tokay gecko", filter: "grip", deep: "how-gecko-feet-stick",
+    id: "gecko", size: [576, 1024], organism: "Tokay gecko", filter: "grip", deep: "how-gecko-feet-stick",
     hook: "Hangs by one toe. No glue, no suction.",
     caption: "Each foot carries hundreds of thousands of hairs, and every hair splits into hundreds of finer tips. Close enough to a surface, the weakest attraction in chemistry adds up to a grip that holds the whole animal.",
     video: `${S3}/63131d21664461c895cf3e20/6aed760061f1ef6bf978141d`,
@@ -42,7 +43,7 @@ export const CLIPS = [
     stats: { reactions: 1079, comments: 33, shares: 83, impressions: 51460, date: "2026-11-12" },
   },
   {
-    id: "manta", organism: "Manta ray and Festo Air Ray", filter: "move", deep: "how-manta-rays-fly-through-water",
+    id: "manta", size: [576, 1024], organism: "Manta ray and Festo Air Ray", filter: "move", deep: "how-manta-rays-fly-through-water",
     hook: "A machine that flies through air the way a manta swims.",
     caption: "Festo's Air Ray is a helium-filled ray driven by the same flapping wave a manta ray uses in water. Its wings use the Fin Ray structure, which bends towards a push instead of away from it.",
     video: `${S3}/63131d23e2468002bf16a6ee/69846a4e4b356b2cff0570a8/1423e036954fbab70551a8e759f39a99.original.mp4`,
@@ -50,7 +51,7 @@ export const CLIPS = [
     stats: { reactions: 1065, comments: 31, shares: 56, impressions: 329055, date: "2026-12-08" },
   },
   {
-    id: "murmuration", organism: "Common starling", filter: "together", deep: "how-murmurations-work",
+    id: "murmuration", size: [460, 574], organism: "Common starling", filter: "together", deep: "how-murmurations-work",
     hook: "Thousands of birds, no leader, one shape.",
     caption: "A murmuration confuses falcons, which struggle to pick out one bird from a shape-shifting cloud. Nobody is in charge: each starling simply keeps pace with the few birds closest to it.",
     video: `${S3}/63131d23e2468002bf16a6ee/6a30007f212d9b3db90f7b61/4d4e7e3cd0e9c52a6ed73eb38f7af98e.original_transcoded.mp4`,
@@ -58,83 +59,83 @@ export const CLIPS = [
     stats: { reactions: 922, comments: 64, shares: 61, impressions: 152495, date: "2026-12-03" },
   },
   {
-    id: "octopus", organism: "Common octopus", filter: "colour",
+    id: "octopus", size: [720, 1008], organism: "Common octopus", filter: "colour",
     hook: "Colourblind, and still a master of camouflage.",
     caption: "Two systems run at once. Pigment sacs called chromatophores open and shut in milliseconds to change colour, while muscular bumps called papillae push the skin into spikes and ridges. Engineers at Cornell have built a stretchable skin that pops into three-dimensional shapes the same way.",
     video: `${S3}/63131d21664461c895cf3e20/6aed76c95d8e1a0f1753014e`,
-    poster: `${S3}/63131d21664461c895cf3e20/6aed76c95d8e1a0f1753014e/thumbnail`,
+    poster: null, // no still from Buffer: the tile shows the clip's first frame
     stats: { reactions: 886, comments: 63, shares: 50, impressions: 79151, date: "2026-11-16" },
   },
   {
-    id: "hummingbird", organism: "Hummingbird", filter: "move",
+    id: "hummingbird", size: [720, 1280], organism: "Hummingbird", filter: "move",
     hook: "A barrel roll at fifty wingbeats a second.",
     caption: "A wasp lands on a hummingbird and it simply rolls it off. The wings trace a figure of eight, making lift on the upstroke as well as the downstroke. Filmed in slow motion by Nicolas Reusens.",
     video: `${S3}/63131d21664461c895cf3e20/6aed77ce61f1ef6bf9781a4c`,
-    poster: `${S3}/63131d21664461c895cf3e20/6aed77ce61f1ef6bf9781a4c/thumbnail`,
+    poster: null, // no still from Buffer: the tile shows the clip's first frame
     stats: { reactions: 528, comments: 24, shares: 22, impressions: 88740, date: "2026-11-19" },
   },
   {
-    id: "spider-web", organism: "Orb-weaver spider", filter: "sense",
+    id: "spider-web", size: [720, 1280], organism: "Orb-weaver spider", filter: "sense",
     hook: "A web that birds can see and we cannot.",
     caption: "Some orb-weavers spin strands that reflect ultraviolet light. Birds see ultraviolet, swerve, and the web survives. Arnold Glas turned the idea into Ornilux, a glass with an ultraviolet pattern that birds avoid and people barely notice.",
     video: `${S3}/63131d21664461c895cf3e20/6ae46b2b184a07d2d9b39714`,
-    poster: `${S3}/63131d21664461c895cf3e20/6ae46b2b184a07d2d9b39714/thumbnail`,
+    poster: null, // no still from Buffer: the tile shows the clip's first frame
     stats: { reactions: 485, comments: 21, shares: 33, impressions: 26468, date: "2026-11-02" },
   },
   {
-    id: "woodpecker", organism: "Woodpecker", filter: "protect",
+    id: "woodpecker", size: [720, 882], organism: "Woodpecker", filter: "protect",
     hook: "Twenty strikes a second, and no headache.",
     caption: "For years we were told a woodpecker's skull works like a shock absorber. In 2022 a team at the University of Antwerp found the opposite: the head behaves like a stiff hammer, and a small brain is what keeps each blow below the level that would cause harm.",
     video: `${S3}/63131d21664461c895cf3e20/6aed7834d0202b71aa11b320`,
-    poster: `${S3}/63131d21664461c895cf3e20/6aed7834d0202b71aa11b320/thumbnail`,
+    poster: null, // no still from Buffer: the tile shows the clip's first frame
     stats: { reactions: 448, comments: 46, shares: 17, impressions: 370777, date: "2026-11-23" },
   },
   {
-    id: "cuttlefish", organism: "Australian giant cuttlefish", filter: "colour",
+    id: "cuttlefish", size: [1280, 720], organism: "Australian giant cuttlefish", filter: "colour",
     hook: "From brown to deep red in a third of a second.",
     caption: "Under the skin sit tiny sacs of pigment, each wrapped in its own ring of muscle. Pull the muscles and the sac stretches flat so the colour shows; relax them and it shrinks back to a dot.",
     video: `${S3}/63131d21664461c895cf3e20/6b0ece368c55699d621fca26`,
-    poster: `${S3}/63131d21664461c895cf3e20/6b0ece368c55699d621fca26/thumbnail`,
+    poster: null, // no still from Buffer: the tile shows the clip's first frame
     stats: { reactions: 408, comments: 8, shares: 22, impressions: 68409, date: "2026-12-09" },
   },
   {
-    id: "mycelium", organism: "Fungi and mycelium", filter: "grow",
+    id: "mycelium", size: [1080, 1440], organism: "Fungi and mycelium", filter: "grow",
     hook: "The mushroom is not the organism.",
     caption: "The mushroom is only the fruit. The organism is the mycelium, a network of threads that runs through wood and soil. Fed farm waste, it binds it from the inside, growing packaging and panels without a factory.",
     video: `${S3}/63131d21664461c895cf3e20/6abd11812e0b8a11c16531d8_transcoded.mp4`,
-    poster: `${S3}/63131d21664461c895cf3e20/6abd11812e0b8a11c16531d8/thumbnail`,
+    poster: null, // no still from Buffer: the tile shows the clip's first frame
     stats: { reactions: 396, comments: 19, shares: 50, impressions: 30925, date: "2026-10-28" },
   },
   {
-    id: "squirting-cucumber", organism: "Squirting cucumber", filter: "move",
+    id: "squirting-cucumber", size: [442, 662], organism: "Squirting cucumber", filter: "move",
     hook: "Seeds fired at twenty metres a second.",
     caption: "The fruit builds up pressure for days, then lets go in milliseconds and sprays its seeds in a jet of slime. A team from Oxford and Manchester modelled it in 2024; it is the same physics behind needle-free injectors.",
     video: `${S3}/63131d21664461c895cf3e20/6aed792d61f1ef6bf97820b1`,
-    poster: `${S3}/63131d21664461c895cf3e20/6aed792d61f1ef6bf97820b1/thumbnail`,
+    poster: null, // no still from Buffer: the tile shows the clip's first frame
     stats: { reactions: 373, comments: 14, shares: 25, impressions: 76714, date: "2026-11-30" },
   },
   {
-    id: "beluga", organism: "Beluga whale", filter: "sense",
+    id: "beluga", size: [720, 1280], organism: "Beluga whale", filter: "sense",
     hook: "Steers sound by changing the shape of its head.",
     caption: "A beluga's melon, the soft dome on its forehead, can change shape to aim its echolocation beam. This natural beam steering is inspiring sonar and medical imaging that is more precise and uses less energy.",
     video: `${S3}/63131d23e2468002bf16a6ee/698469734372829b280cf4d7/0dd808843b28b989f198773e03f9bb3b.original_transcoded.mp4`,
-    poster: `${S3}/63131d23e2468002bf16a6ee/698469734372829b280cf4d7/0dd808843b28b989f198773e03f9bb3b.original_thumbnail.0000000.jpg`,
+    poster: null, // no still from Buffer: the tile shows the clip's first frame
     stats: { reactions: 363, comments: 19, shares: 13, impressions: 287098, date: "2026-10-27" },
   },
   {
-    id: "bioluminescence", organism: "Dinoflagellates and a whale shark", filter: "light",
+    id: "bioluminescence", size: [608, 1080], organism: "Dinoflagellates and a whale shark", filter: "light",
     hook: "Light with almost no heat.",
     caption: "A whale shark glides through glowing algae. Each single cell flashes when the water around it is disturbed, and almost all the energy of that chemical reaction leaves as light rather than heat.",
     video: `${S3}/63131d21664461c895cf3e20/6abd0581ec4277e3b4e17e65`,
-    poster: `${S3}/63131d21664461c895cf3e20/6abd0581ec4277e3b4e17e65/thumbnail`,
+    poster: null, // no still from Buffer: the tile shows the clip's first frame
     stats: { reactions: 328, comments: 4, shares: 32, impressions: 17079, date: "2026-10-02" },
   },
   {
-    id: "weevil", organism: "Weevil", filter: "move",
+    id: "weevil", size: [1280, 720], organism: "Weevil", filter: "move",
     hook: "Unfolds its wings faster than you can blink.",
     caption: "Filmed at 6,000 frames a second: the hard wing cases lock up, the flight wings unfold from a tight fold pattern, and it is airborne. Satellite engineers face the same problem of packing a large surface small and opening it once, perfectly.",
     video: `${S3}/63131d21664461c895cf3e20/6aed7b535d8e1a0f175315b2`,
-    poster: `${S3}/63131d21664461c895cf3e20/6aed7b535d8e1a0f175315b2/thumbnail`,
+    poster: null, // no still from Buffer: the tile shows the clip's first frame
     stats: { reactions: 317, comments: 16, shares: 27, impressions: 73141, date: "2026-12-10" },
   },
 ];

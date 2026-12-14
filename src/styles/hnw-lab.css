@@ -1,0 +1,40 @@
+/* The three-panel interactive explainer: 1 the rule, 2 the pattern, 3 how it grows. */
+.lab-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
+@media (max-width: 1080px) { .lab-grid { grid-template-columns: 1fr 1fr; } .lab-rule { grid-row: span 2; } }
+@media (max-width: 720px) { .lab-grid { grid-template-columns: 1fr; } .lab-rule { grid-row: auto; } }
+.lab-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; margin-bottom: 14px; flex-wrap: wrap; }
+.lab-seg { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--t-inset); border: 1px solid var(--t-line); }
+.lab-seg > span { font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--t-soft); padding: 0 8px 0 6px; }
+.lab-seg button { border: 0; background: transparent; color: rgba(255, 255, 255, 0.85); font-size: 13.5px; padding: 5px 13px; border-radius: 999px; transition: all .2s; }
+.lab-seg button.is-on { background: var(--t-gold); color: var(--t-ink); font-weight: 600; }
+.lab-btns { display: flex; gap: 6px; }
+.rule-box { background: var(--t-inset); border-radius: 14px; padding: 18px 20px; font-family: var(--font-serif); color: #fff; }
+.rule-box.basic { font-weight: 600; font-size: 1.45rem; line-height: 1.3; }
+.rule-box.formula { font-size: 1.25rem; line-height: 1.9; font-style: italic; }
+.rule-box.formula .up { font-style: normal; }
+.rule-box sub, .rule-box sup { font-size: 0.68em; }
+.lab-rule .explain { margin-top: 14px; font-size: 15.5px; line-height: 1.65; color: rgba(255, 255, 255, 0.88); }
+.symbols { display: grid; grid-template-columns: 54px 1fr; gap: 8px 12px; margin: 14px 0 0; font-size: 14.5px; }
+.symbols dt { font-family: var(--font-serif); font-style: italic; color: var(--t-gold); font-size: 16px; }
+.symbols dd { margin: 0; color: rgba(255, 255, 255, 0.85); }
+.vars { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--t-line); display: grid; gap: 14px; }
+.vars-head { display: flex; justify-content: space-between; align-items: center; }
+.vars-title { color: var(--t-coral); font-weight: 600; font-size: 15px; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets .hnw-chip { font-size: 13px; padding: 5px 13px; }
+.var { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; font-size: 15px; }
+.var .num { width: 84px; text-align: right; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--t-line); background: var(--t-inset); color: var(--t-gold); font-family: var(--font-serif); font-size: 16px; }
+.var .unit { color: var(--t-gold); font-size: 13px; margin-left: -6px; }
+.var .ctrl { display: flex; align-items: center; gap: 6px; }
+.var input[type="range"] { grid-column: 1 / -1; width: 100%; height: 6px; appearance: none; -webkit-appearance: none; border-radius: 999px; background: linear-gradient(90deg, var(--t-coral) var(--p, 50%), rgba(255, 255, 255, 0.16) var(--p, 50%)); outline: none; }
+.var input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--t-coral); border: 2px solid #fff3; box-shadow: 0 2px 6px rgba(0,0,0,.3); cursor: grab; }
+.var input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--t-coral); border: 2px solid #fff3; cursor: grab; }
+.var input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--t-gold); outline-offset: 2px; }
+.stage { position: relative; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: var(--t-inset); touch-action: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage-tag { position: absolute; left: 12px; top: 10px; font-size: 12px; color: rgba(255, 255, 255, 0.6); pointer-events: none; }
+.stage-btn { position: absolute; right: 10px; bottom: 10px; }
+.cap { margin-top: 14px; font-size: 14.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.72); min-height: 3.2em; }
+.cap b { color: var(--t-gold); font-weight: 600; }
+.meter { margin-top: 12px; height: 8px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--t-coral), var(--t-gold)); border-radius: inherit; transition: width .25s var(--ease); }

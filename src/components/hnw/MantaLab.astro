@@ -1,0 +1,234 @@
+---
+// Manta explainer: a travelling wave on a flapping fin, the Strouhal number, and the Fin Ray effect.
+import "../../styles/hnw-lab.css";
+---
+<section class="lab" id="lab-manta" aria-label="Interactive manta ray swimming">
+  <div class="lab-grid">
+    <div class="hnw-card lab-rule">
+      <div class="lab-head">
+        <p class="hnw-label">1 · The rule</p>
+        <div class="lab-seg" role="group" aria-label="Maths level"><span>Maths</span><button type="button" data-level="basic">Basic</button><button type="button" data-level="mid">Mid</button><button type="button" data-level="pro">Pro</button></div>
+      </div>
+
+      <div class="rule-box basic" data-show="basic">Send a wave down the fin, front to back. Let the tips travel farthest. Keep the beat in the efficient band.</div>
+      <p class="explain" data-show="basic">Each part of the fin pushes water backwards a moment after the part in front of it, so the push never stops. Flap too fast for your speed and you waste energy stirring the water; too slowly and you sink. Try the "Too fast a beat" setting.</p>
+
+      <div class="rule-box formula" data-show="mid">
+        z<span class="up">(</span>x, t<span class="up">)</span> = A<span class="up">(</span>s<span class="up">)</span> sin 2&pi;<span class="up">(</span>x<span class="up">/</span>&lambda; &minus; f t<span class="up">)</span><br />
+        St = f &middot; 2A <span class="up">/</span> U
+      </div>
+      <p class="explain" data-show="mid">The first line is the travelling wave: the fin's height z at each point depends on how far back it is along the fin and on time, so the crest runs from front to back. The second is the Strouhal number. Cruising birds, bats, fish, whales and rays mostly sit between 0.2 and 0.4 (Taylor, Nudds and Thomas, 2003).</p>
+      <dl class="symbols" data-show="mid">
+        <dt>z</dt><dd>how far the fin is lifted or lowered</dd>
+        <dt>x</dt><dd>distance back along the fin</dd>
+        <dt>A<span class="up">(</span>s<span class="up">)</span></dt><dd>amplitude, growing towards the wing tip</dd>
+        <dt>&lambda;</dt><dd>wavelength of the wave along the fin</dd>
+        <dt>f</dt><dd>beats per second</dd>
+        <dt>U</dt><dd>swimming speed</dd>
+      </dl>
+
+      <div class="rule-box formula" data-show="pro">
+        c = f &lambda;, &nbsp; U <span class="up">&lt;</span> c<br />
+        &eta; peaks for 0.2 <span class="up">&lt;</span> St <span class="up">&lt;</span> 0.4
+      </div>
+      <p class="explain" data-show="pro">The wave has to run backwards faster than the animal moves forwards, or it would push no water at all: its speed c must beat the swimming speed U. Propulsive efficiency &eta; peaks where the wake rolls up into a neat, reversed street of vortices, which happens in the Strouhal band. Manta rays measured by Fish and colleagues (2016) swam inside it, with waves running both along and across the fin.</p>
+      <dl class="symbols" data-show="pro">
+        <dt>c</dt><dd>speed of the wave along the fin</dd>
+        <dt>&eta;</dt><dd>propulsive efficiency: useful push out for effort in</dd>
+      </dl>
+
+      <div class="vars">
+        <div class="vars-head"><p class="vars-title">Change the variables</p><button type="button" class="hnw-btn" data-reset>Reset</button></div>
+        <div class="presets">
+          <button type="button" class="hnw-chip is-on" data-preset='{"f":0.35,"amp":25,"wave":2.2,"speed":1.2}'>Cruising manta</button>
+          <button type="button" class="hnw-chip" data-preset='{"f":0.8,"amp":38,"wave":2,"speed":2.6}'>Sprint</button>
+          <button type="button" class="hnw-chip" data-preset='{"f":1.2,"amp":10,"wave":0.8,"speed":0.7}'>Stingray ripple</button>
+          <button type="button" class="hnw-chip" data-preset='{"f":1.3,"amp":50,"wave":2.2,"speed":0.8}'>Too fast a beat</button>
+        </div>
+        <label class="var" data-var="f"><span>Beats per second <i class="serif">f</i></span><span class="ctrl"><input class="num" type="number" value="0.35" min="0.1" max="1.5" step="0.05" /></span><input type="range" min="0.1" max="1.5" step="0.05" value="0.35" /></label>
+        <label class="var" data-var="amp"><span>Tip amplitude <i class="serif">A</i>, share of half span</span><span class="ctrl"><input class="num" type="number" value="25" min="5" max="60" step="1" /><span class="unit">%</span></span><input type="range" min="5" max="60" step="1" value="25" /></label>
+        <label class="var" data-var="wave"><span>Wavelength <i class="serif">&lambda;</i>, in fin lengths</span><span class="ctrl"><input class="num" type="number" value="2.2" min="0.6" max="4" step="0.1" /></span><input type="range" min="0.6" max="4" step="0.1" value="2.2" /></label>
+        <label class="var" data-var="speed"><span>Swimming speed <i class="serif">U</i>, metres per second</span><span class="ctrl"><input class="num" type="number" value="1.2" min="0.2" max="3" step="0.1" /></span><input type="range" min="0.2" max="3" step="0.1" value="1.2" /></label>
+      </div>
+    </div>
+
+    <div class="hnw-card">
+      <div class="lab-head"><p class="hnw-label">2 · The pattern</p></div>
+      <div class="stage"><canvas id="mt-wave" aria-label="A manta ray's fins moving in a travelling wave"></canvas><span class="stage-tag">A 4 metre manta, seen from behind and above</span></div>
+      <p class="cap" id="mt-cap" aria-live="polite"></p>
+    </div>
+
+    <div class="hnw-card">
+      <div class="lab-head">
+        <p class="hnw-label">3 · How Festo built it</p>
+        <div class="lab-btns"><button type="button" class="hnw-btn" id="mt-play">Pause</button><button type="button" class="hnw-btn" id="mt-replay">Replay</button></div>
+      </div>
+      <div class="stage"><canvas id="mt-fin" aria-label="A Fin Ray structure bending towards a finger that pushes it"></canvas><span class="stage-tag">Drag to push the fin</span></div>
+      <p class="cap" id="mt-cap2" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { canvas, loop, mathsLevels, controls, COLORS, fmt, reduceMotion, clamp, lerp } from "../../scripts/hnw-lab.js";
+
+  const root = document.getElementById("lab-manta");
+  mathsLevels(root);
+  const ui = controls(root);
+
+  // Panel 2: the fin as a mesh, with a wave running from front to back.
+  const cv = canvas(document.getElementById("mt-wave"));
+  const cap = document.getElementById("mt-cap");
+  const HALF_SPAN = 2; // metres
+  const parts = Array.from({ length: 90 }, (_, i) => ({ x: (i * 0.137) % 1, y: (i * 0.618) % 1, a: 0 }));
+  let time = 0, capT = 0;
+  const chord = (u) => Math.max(0, 1 - Math.pow(Math.abs(u), 1.7));
+  const lead = (u) => 0.34 * Math.pow(Math.abs(u), 1.25);
+  function strouhal() { return (ui.get("f") * 2 * (ui.get("amp") / 100) * HALF_SPAN) / ui.get("speed"); }
+
+  function drawWave(dt) {
+    const { ctx, w, h } = cv;
+    if (!w) return;
+    const f = ui.get("f"), A = ui.get("amp") / 100, lam = ui.get("wave"), U = ui.get("speed");
+    time += dt;
+    ctx.fillStyle = COLORS.ink; ctx.fillRect(0, 0, w, h);
+    const S = Math.min(w, h) * 0.4, cx = w / 2, cy = h * 0.42;
+    const z = (u, v) => A * Math.pow(Math.abs(u), 1.4) * Math.sin(2 * Math.PI * ((lead(u) + v * chord(u)) / lam - f * time));
+    const P = (u, v) => {
+      const Y = lead(u) + v * chord(u);
+      return [cx + u * S * 1.05, cy + (Y - 0.45) * S * 0.62 - z(u, v) * S * 1.35];
+    };
+    // Wake: particles pushed backwards, faster when the beat makes more thrust.
+    const push = clamp(f * A * 6, 0.05, 2.5);
+    ctx.fillStyle = "rgba(168, 218, 220, 0.5)";
+    for (const p of parts) {
+      p.y += dt * push * (0.4 + p.x * 0.6) * 0.5;
+      if (p.y > 1) { p.y -= 1; p.x = Math.random(); }
+      const px = cx + (p.x - 0.5) * S * 1.6, py = cy + S * 0.3 + p.y * (h - cy - S * 0.3);
+      ctx.globalAlpha = 1 - p.y; ctx.fillRect(px, py, 2, 2);
+    }
+    ctx.globalAlpha = 1;
+    // Fin surface.
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++) { const u = -0.99 + (1.98 * i) / 80; const [X, Y] = P(u, 0); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+    for (let i = 80; i >= 0; i--) { const u = -0.99 + (1.98 * i) / 80; const [X, Y] = P(u, 1); ctx.lineTo(X, Y); }
+    ctx.closePath(); ctx.fillStyle = "rgba(33, 71, 79, 0.85)"; ctx.fill();
+    // Mesh: lines along the chord, coloured by height.
+    const US = 26, VS = 10;
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i <= US; i++) {
+      const u = -1 + (2 * i) / US;
+      if (chord(u) < 0.02) continue;
+      ctx.beginPath();
+      for (let j = 0; j <= VS; j++) { const [X, Y] = P(u, j / VS); j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+      const zz = z(u, 0.5) / (A || 1);
+      ctx.strokeStyle = zz > 0 ? `rgba(242, 204, 107, ${0.45 + 0.5 * zz})` : `rgba(159, 220, 192, ${0.45 - 0.4 * zz})`;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1;
+    for (let j = 0; j <= VS; j += 2) {
+      ctx.beginPath();
+      for (let i = 0; i <= 60; i++) { const u = -0.985 + (1.97 * i) / 60; const [X, Y] = P(u, j / VS); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+      ctx.stroke();
+    }
+    // Outline, head lobes and tail.
+    ctx.strokeStyle = COLORS.cream; ctx.lineWidth = 2; ctx.beginPath();
+    for (let i = 0; i <= 80; i++) { const u = -0.99 + (1.98 * i) / 80; const [X, Y] = P(u, 0); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+    for (let i = 80; i >= 0; i--) { const u = -0.99 + (1.98 * i) / 80; const [X, Y] = P(u, 1); ctx.lineTo(X, Y); }
+    ctx.closePath(); ctx.stroke();
+    const [hx, hy] = P(0, 0);
+    ctx.beginPath(); ctx.moveTo(hx - S * 0.1, hy + 2); ctx.lineTo(hx - S * 0.12, hy - S * 0.1); ctx.moveTo(hx + S * 0.1, hy + 2); ctx.lineTo(hx + S * 0.12, hy - S * 0.1); ctx.stroke();
+    const [tx, ty] = P(0, 1);
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, ty + S * 0.42); ctx.stroke();
+    // Strouhal band.
+    const St = strouhal();
+    const bx0 = w * 0.1, bx1 = w * 0.9, by = h - 26, max = 0.8;
+    const X = (s) => bx0 + (clamp(s, 0, max) / max) * (bx1 - bx0);
+    ctx.fillStyle = "rgba(255,255,255,0.1)"; ctx.fillRect(bx0, by, bx1 - bx0, 6);
+    ctx.fillStyle = "rgba(159, 220, 192, 0.55)"; ctx.fillRect(X(0.2), by, X(0.4) - X(0.2), 6);
+    ctx.fillStyle = COLORS.soft; ctx.font = "11px 'IBM Plex Sans', sans-serif";
+    ctx.fillText("efficient band", X(0.2), by - 6);
+    ctx.fillText("Strouhal number", bx0, by + 20);
+    const inBand = St >= 0.2 && St <= 0.4;
+    ctx.fillStyle = inBand ? COLORS.gold : COLORS.coral;
+    ctx.beginPath(); ctx.arc(X(St), by + 3, 6, 0, 7); ctx.fill();
+
+    capT += dt;
+    if (capT > 0.3) {
+      capT = 0;
+      const c = f * lam * 2; // wave speed, metres per second (fin length about 2 metres)
+      let txt = `Strouhal number <b>${fmt(St, 2)}</b>: `;
+      txt += inBand ? "inside the efficient band, where cruising swimmers and fliers settle." : St > 0.4 ? "above the band. The fin works hard and much of the effort goes into stirring the water." : "below the band. Too little push for this speed.";
+      if (c < U) txt += ` The wave runs back at ${fmt(c, 1)} metres per second, slower than the ray swims, so it barely pushes.`;
+      cap.innerHTML = txt;
+    }
+  }
+  loop(cv.ctx.canvas, (dt) => drawWave(reduceMotion() ? 0 : dt));
+
+  // Panel 3: the Fin Ray effect. Push one flank and the tip bends towards the push.
+  const fv = canvas(document.getElementById("mt-fin"));
+  const cap2 = document.getElementById("mt-cap2");
+  const playBtn = document.getElementById("mt-play");
+  let playing = !reduceMotion(), ft = 0, push = 0, dragging = false;
+  const HP = 0.45; // where the finger presses, as a share of the fin's height
+  function drawFin() {
+    const { ctx, w, h } = fv;
+    if (!w) return;
+    ctx.fillStyle = COLORS.ink; ctx.fillRect(0, 0, w, h);
+    const base = h * 0.88, L = h * 0.72, W0 = w * 0.17, cx = w * 0.56;
+    const N = 40;
+    const kappa = push * 2.1; // curls towards the push (to the left)
+    const centre = [], left = [], right = [];
+    let x = cx, y = base, ang = -Math.PI / 2;
+    for (let i = 0; i <= N; i++) {
+      const s = i / N;
+      if (i) { ang -= (kappa / N) * (0.6 + s); x += Math.cos(ang) * (L / N); y += Math.sin(ang) * (L / N); }
+      const nx = Math.cos(ang + Math.PI / 2), ny = Math.sin(ang + Math.PI / 2);
+      const half = (W0 * (1 - s)) / 2 + 1;
+      const dent = push * W0 * 0.28 * Math.exp(-Math.pow((s - HP) / 0.13, 2));
+      centre.push([x, y]);
+      left.push([x - nx * (half - dent), y - ny * (half - dent)]);
+      right.push([x + nx * half, y + ny * half]);
+    }
+    // Ghost: an ordinary flexible fin bends away from the push.
+    ctx.setLineDash([5, 5]); ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 1.5; ctx.beginPath();
+    let gx = cx, gy = base, ga = -Math.PI / 2;
+    ctx.moveTo(gx, gy);
+    for (let i = 1; i <= N; i++) { const s = i / N; ga += (push * 1.1 / N) * (s < HP + 0.1 ? 1.4 : 0.4); gx += Math.cos(ga) * (L / N); gy += Math.sin(ga) * (L / N); ctx.lineTo(gx, gy); }
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,0.4)"; ctx.font = "11px 'IBM Plex Sans', sans-serif"; ctx.fillText("ordinary fin", gx + 6, gy + 4);
+    // Ribs.
+    ctx.strokeStyle = "rgba(242, 204, 107, 0.7)"; ctx.lineWidth = 2;
+    for (let i = 3; i < N; i += 4) { ctx.beginPath(); ctx.moveTo(...left[i]); ctx.lineTo(...right[i]); ctx.stroke(); ctx.fillStyle = COLORS.gold; ctx.beginPath(); ctx.arc(...left[i], 2.2, 0, 7); ctx.arc(...right[i], 2.2, 0, 7); ctx.fill(); }
+    // Flanks.
+    ctx.strokeStyle = COLORS.coral; ctx.lineWidth = 3.5; ctx.lineJoin = "round";
+    ctx.beginPath(); left.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.stroke();
+    ctx.beginPath(); right.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.stroke();
+    // Base.
+    ctx.fillStyle = "#2d5660"; ctx.fillRect(cx - W0 * 0.8, base, W0 * 1.6, 10);
+    // Finger.
+    const k = Math.round(HP * N), fp = left[k];
+    const fr = w * 0.05;
+    ctx.fillStyle = "rgba(244, 239, 228, 0.92)";
+    ctx.beginPath(); ctx.arc(fp[0] - fr - 2, fp[1], fr, 0, 7); ctx.fill();
+    ctx.fillRect(0, fp[1] - fr * 0.8, Math.max(0, fp[0] - fr - 2), fr * 1.6);
+    const tip = centre[N];
+    const lean = cx - tip[0];
+    cap2.innerHTML = push < 0.05
+      ? "A Fin Ray is two flexible flanks joined at the tip, with hinged ribs between them. Drag on the panel to push its side."
+      : `Push the side and the tip moves <b>${fmt((lean / L) * 100)}%</b> of its height <b>towards</b> your finger, wrapping round it. An ordinary fin, dashed, bends away. Festo used the effect in the Air Ray's wings, and it now grips fruit and eggs without crushing them.`;
+  }
+  loop(fv.ctx.canvas, (dt) => {
+    if (playing && !dragging) { ft += dt; push = (1 - Math.cos(ft * 1.3)) / 2; }
+    drawFin();
+  });
+  const el = fv.ctx.canvas;
+  const fromPointer = (e) => { const r = el.getBoundingClientRect(); push = clamp(((e.clientX - r.left) / r.width - 0.1) / 0.45, 0, 1); };
+  el.addEventListener("pointerdown", (e) => { dragging = true; playing = false; playBtn.textContent = "Play"; el.setPointerCapture(e.pointerId); fromPointer(e); });
+  el.addEventListener("pointermove", (e) => { if (dragging) fromPointer(e); });
+  el.addEventListener("pointerup", () => { dragging = false; });
+  playBtn.textContent = playing ? "Pause" : "Play";
+  playBtn.addEventListener("click", () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; });
+  document.getElementById("mt-replay").addEventListener("click", () => { ft = 0; push = 0; playing = true; playBtn.textContent = "Pause"; });
+  if (!playing) { push = 0.6; drawFin(); }
+</script>

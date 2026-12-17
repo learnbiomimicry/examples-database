@@ -2,95 +2,95 @@
 // Murmuration explainer: boids with topological (k nearest) neighbours.
 import "../../styles/hnw-lab.css";
 ---
-<section class="lab" id="lab-murmuration" aria-label="Interactive murmuration">
-  <div class="lab-grid">
-    <div class="hnw-card lab-rule">
-      <div class="lab-head">
-        <p class="hnw-label">1 · The rule</p>
-        <div class="lab-seg" role="group" aria-label="Maths level"><span>Maths</span><button type="button" data-level="basic">Basic</button><button type="button" data-level="mid">Mid</button><button type="button" data-level="pro">Pro</button></div>
-      </div>
-
-      <div class="rule-box basic" data-show="basic">Keep your space. Match your neighbours. Stay with the group. Watch seven birds, not all of them.</div>
-      <p class="explain" data-show="basic">Those few urges, checked against only the six or seven birds nearest each starling, make every swirl you see. Turn alignment down to zero and watch the flock fall apart into a cloud of midges.</p>
-
-      <div class="rule-box formula" data-show="mid">
-        v &larr; v + w<sub>s</sub>s + w<sub>a</sub>a + w<sub>c</sub>c<br />
-        a = <span class="up">(</span>1/k<span class="up">)</span> &Sigma; v<sub>j</sub> &minus; v<br />
-        c = <span class="up">(</span>1/k<span class="up">)</span> &Sigma; p<sub>j</sub> &minus; p
-      </div>
-      <p class="explain" data-show="mid">This is the boids model, written by Craig Reynolds in 1987. On every beat, each bird adds three nudges to its velocity. Its neighbours j are simply the k birds nearest to it.</p>
-      <dl class="symbols" data-show="mid">
-        <dt>v, p</dt><dd>the bird's velocity and position</dd>
-        <dt>s</dt><dd>steer away from birds that are too close</dd>
-        <dt>a</dt><dd>match the average heading of the neighbours</dd>
-        <dt>c</dt><dd>move towards the centre of the neighbours</dd>
-        <dt>w</dt><dd>how strong each urge is (the sliders)</dd>
-        <dt>k</dt><dd>how many neighbours each bird watches</dd>
-      </dl>
-
-      <div class="rule-box formula" data-show="pro">
-        N<sub>i</sub> = the k nearest birds, by rank<br />
-        &phi; = <span class="up">(</span>1/N<span class="up">)</span> | &Sigma; v&#770;<sub>i</sub> |
-      </div>
-      <p class="explain" data-show="pro">Starlings use topological neighbours: a fixed number, about seven, not everyone inside a fixed distance (Ballerini and colleagues, 2008). That keeps the flock together however much it stretches. The order parameter &phi; runs from 0 when headings are random to 1 when every bird flies the same way. Real flocks also show scale-free correlations: a change in one bird's heading is felt right across the flock, whatever its size.</p>
-      <dl class="symbols" data-show="pro">
-        <dt>N<sub>i</sub></dt><dd>the neighbours of bird i</dd>
-        <dt>v&#770;<sub>i</sub></dt><dd>bird i's heading, as a unit arrow</dd>
-        <dt>N</dt><dd>number of birds in the flock</dd>
-      </dl>
-
-      <div class="vars">
-        <div class="vars-head"><p class="vars-title">Change the variables</p><button type="button" class="hnw-btn" data-reset>Reset</button></div>
-        <div class="presets">
-          <button type="button" class="hnw-chip is-on" data-preset='{"k":7,"align":1,"cohere":1,"separate":1}'>Starlings</button>
-          <button type="button" class="hnw-chip" data-preset='{"k":7,"align":0,"cohere":1,"separate":1}'>No alignment</button>
-          <button type="button" class="hnw-chip" data-preset='{"k":7,"align":1,"cohere":0,"separate":1}'>No cohesion</button>
-          <button type="button" class="hnw-chip" data-preset='{"k":1,"align":1,"cohere":1,"separate":1}'>Watch only one</button>
+<section class="lab reveal" id="lab-murmuration" aria-label="Interactive murmuration">
+  <div class="lab-intro">
+    <p class="hnw-label">Explore it yourself</p>
+    <h2>Run your own murmuration</h2>
+    <p>Every bird below follows the same three urges. Change the rules on the right and watch the flock respond, or send in a falcon.</p>
+  </div>
+  <div class="lab-body">
+    <div class="lab-view">
+      <div class="lab-bar">
+        <div class="lab-tabs" role="tablist" aria-label="Views">
+          <button type="button" class="lab-tab" role="tab" data-view="flock">The flock</button>
+          <button type="button" class="lab-tab" role="tab" data-view="order">From chaos to order</button>
         </div>
-        <label class="var" data-var="k"><span>Neighbours watched <i class="serif">k</i></span><span class="ctrl"><input class="num" type="number" value="7" min="1" max="20" step="1" /></span><input type="range" min="1" max="20" step="1" value="7" /></label>
-        <label class="var" data-var="align"><span>Alignment <i class="serif">w<sub>a</sub></i></span><span class="ctrl"><input class="num" type="number" value="1" min="0" max="2" step="0.1" /></span><input type="range" min="0" max="2" step="0.1" value="1" /></label>
-        <label class="var" data-var="cohere"><span>Cohesion <i class="serif">w<sub>c</sub></i></span><span class="ctrl"><input class="num" type="number" value="1" min="0" max="2" step="0.1" /></span><input type="range" min="0" max="2" step="0.1" value="1" /></label>
-        <label class="var" data-var="separate"><span>Separation <i class="serif">w<sub>s</sub></i></span><span class="ctrl"><input class="num" type="number" value="1" min="0" max="2" step="0.1" /></span><input type="range" min="0" max="2" step="0.1" value="1" /></label>
+        <div class="lab-actions">
+          <button type="button" class="lab-btn strong" data-for="flock" id="mur-falcon" data-track="hnw-murmuration-falcon">Send a falcon</button>
+          <button type="button" class="lab-btn" data-for="order" id="mur-play">Pause</button>
+          <button type="button" class="lab-btn" data-for="order" id="mur-replay">Replay</button>
+        </div>
+      </div>
+      <div class="stage" data-pane="flock"><canvas id="mur-flock" aria-label="A simulated flock of starlings"></canvas></div>
+      <div class="stage" data-pane="order"><canvas id="mur-grow" aria-label="Birds starting in random directions and lining up"></canvas><span class="stage-note">One bird, in red, and the neighbours it watches</span></div>
+      <p class="cap" data-pane="flock" id="mur-cap" aria-live="polite"></p>
+      <p class="cap" data-pane="order" id="mur-cap2" aria-live="polite"></p>
+    </div>
+
+    <div class="lab-side">
+      <div class="lab-rule">
+        <p class="hnw-label">The rule</p>
+        <p class="rule-text">Keep your space. Match your neighbours. Stay with the group. Watch seven birds, not all of them.</p>
+        <p class="rule-note">Turn alignment down to zero and the flock falls apart into a cloud of midges. Let each bird watch only one neighbour and it splinters.</p>
+        <details class="maths">
+          <summary>Show the maths</summary>
+          <div class="formula">
+            v &larr; v + w<sub>s</sub>s + w<sub>a</sub>a + w<sub>c</sub>c<br />
+            a = <span class="up">(</span>1/k<span class="up">)</span> &Sigma; v<sub>j</sub> &minus; v
+          </div>
+          <p>This is the boids model, written by Craig Reynolds in 1987. On every beat each bird adds three nudges to its velocity: away from birds too close, towards its neighbours' average heading, and towards their centre. Its neighbours j are simply the k birds nearest to it.</p>
+          <dl class="symbols">
+            <div><dt>v</dt><dd>the bird's velocity</dd></div>
+            <div><dt>s, a, c</dt><dd>separate, align, cohere</dd></div>
+            <div><dt>w</dt><dd>how strong each urge is (the sliders)</dd></div>
+            <div><dt>k</dt><dd>neighbours each bird watches</dd></div>
+          </dl>
+          <details class="maths">
+            <summary>Go deeper</summary>
+            <div class="formula">&phi; = <span class="up">(</span>1/N<span class="up">)</span> | &Sigma; v&#770;<sub>i</sub> |</div>
+            <p>Starlings use topological neighbours: a fixed number, about seven, not everyone inside a fixed distance (Ballerini and colleagues, 2008). That keeps the flock together however much it stretches. The order parameter &phi; runs from 0 when headings are random to 1 when every bird flies the same way. Real flocks also show scale-free correlations: a change in one bird's heading is felt right across the flock, whatever its size.</p>
+          </details>
+        </details>
+      </div>
+
+      <div class="controls">
+        <div class="controls-head"><p class="hnw-label">Change the rules</p><button type="button" class="hnw-link-btn" data-reset>Reset</button></div>
+        <div class="presets">
+          <button type="button" class="pill pill-sm is-active" data-preset='{"k":7,"align":1,"cohere":1,"separate":1}'>Starlings</button>
+          <button type="button" class="pill pill-sm" data-preset='{"k":7,"align":0,"cohere":1,"separate":1}'>No alignment</button>
+          <button type="button" class="pill pill-sm" data-preset='{"k":7,"align":1,"cohere":0,"separate":1}'>No cohesion</button>
+          <button type="button" class="pill pill-sm" data-preset='{"k":1,"align":1,"cohere":1,"separate":1}'>Watch only one</button>
+        </div>
+        <label class="var" data-var="k"><span>Neighbours watched</span><span class="ctrl"><input class="num" type="number" value="7" min="1" max="20" step="1" /></span><input type="range" min="1" max="20" step="1" value="7" /></label>
+        <label class="var" data-var="align"><span>Alignment</span><span class="ctrl"><input class="num" type="number" value="1" min="0" max="2" step="0.1" /></span><input type="range" min="0" max="2" step="0.1" value="1" /></label>
+        <label class="var" data-var="cohere"><span>Cohesion</span><span class="ctrl"><input class="num" type="number" value="1" min="0" max="2" step="0.1" /></span><input type="range" min="0" max="2" step="0.1" value="1" /></label>
+        <label class="var" data-var="separate"><span>Separation</span><span class="ctrl"><input class="num" type="number" value="1" min="0" max="2" step="0.1" /></span><input type="range" min="0" max="2" step="0.1" value="1" /></label>
         <label class="var" data-var="n"><span>Number of birds</span><span class="ctrl"><input class="num" type="number" value="300" min="60" max="500" step="10" /></span><input type="range" min="60" max="500" step="10" value="300" /></label>
       </div>
-    </div>
-
-    <div class="hnw-card">
-      <div class="lab-head"><p class="hnw-label">2 · The pattern</p><button type="button" class="hnw-btn" id="mur-falcon" data-track="hnw-murmuration-falcon">Send a falcon</button></div>
-      <div class="stage"><canvas id="mur-flock" aria-label="A simulated flock of starlings"></canvas></div>
-      <p class="cap" id="mur-cap" aria-live="polite"></p>
-    </div>
-
-    <div class="hnw-card">
-      <div class="lab-head">
-        <p class="hnw-label">3 · How order appears</p>
-        <div class="lab-btns"><button type="button" class="hnw-btn" id="mur-play">Pause</button><button type="button" class="hnw-btn" id="mur-replay">Replay</button></div>
-      </div>
-      <div class="stage"><canvas id="mur-grow" aria-label="Birds starting in random directions and forming a flock"></canvas><span class="stage-tag">One bird and the neighbours it watches</span></div>
-      <p class="cap" id="mur-cap2" aria-live="polite"></p>
     </div>
   </div>
 </section>
 
 <script>
-  import { canvas, loop, mathsLevels, controls, COLORS, rng, fmt, reduceMotion } from "../../scripts/hnw-lab.js";
+  import { canvas, loop, views, controls, COLORS, MONO, rng, fmt, reduceMotion } from "../../scripts/hnw-lab.js";
 
   const root = document.getElementById("lab-murmuration");
-  mathsLevels(root);
   const ui = controls(root);
   const P = () => ({ k: ui.get("k"), a: ui.get("align"), c: ui.get("cohere"), s: ui.get("separate") });
 
-  const V0 = 0.2;          // cruising speed, in stage widths per second
-  const ROOST = 0.27;       // radius the flock likes to stay within
+  const V0 = 0.2;          // cruising speed, in stage heights per second
+  const ROOST = 0.27;      // radius the flock likes to stay within
   const SEP_R = 0.046;     // personal space
 
-  function makeFlock(n, seed, scattered) {
+  // ax is the width of the world in stage heights (1 = square).
+  function makeFlock(n, seed, scattered, ax = 1) {
     const r = rng(seed);
-    const f = { n, x: new Float32Array(n), y: new Float32Array(n), vx: new Float32Array(n), vy: new Float32Array(n), nb: [], phi: 0, r };
+    const f = { n, ax, x: new Float32Array(n), y: new Float32Array(n), vx: new Float32Array(n), vy: new Float32Array(n), nb: [], phi: 0, r };
     const base = r() * Math.PI * 2;
     for (let i = 0; i < n; i++) {
       const ang = r() * Math.PI * 2, rad = Math.sqrt(r()) * 0.16;
-      f.x[i] = scattered ? r() : 0.5 + Math.cos(ang) * rad; f.y[i] = scattered ? r() : 0.5 + Math.sin(ang) * rad;
+      f.x[i] = scattered ? r() * ax : 0.5 + Math.cos(ang) * rad;
+      f.y[i] = scattered ? r() : 0.5 + Math.sin(ang) * rad;
       const h = scattered ? r() * Math.PI * 2 : base + (r() - 0.5) * 0.8;
       f.vx[i] = Math.cos(h) * V0; f.vy[i] = Math.sin(h) * V0;
     }
@@ -99,7 +99,7 @@ import "../../styles/hnw-lab.css";
 
   const bestD = new Float32Array(32), bestI = new Int32Array(32);
   function step(f, p, dt, falcon, wrap = false) {
-    const { n, x, y, vx, vy } = f;
+    const { n, x, y, vx, vy, ax: AX } = f;
     const k = Math.min(p.k, n - 1);
     const ax = new Float32Array(n), ay = new Float32Array(n);
     let sx = 0, sy = 0;
@@ -108,7 +108,7 @@ import "../../styles/hnw-lab.css";
       for (let j = 0; j < n; j++) {
         if (j === i) continue;
         let dx = x[j] - x[i], dy = y[j] - y[i];
-        if (wrap) { dx -= Math.round(dx); dy -= Math.round(dy); }
+        if (wrap) { dx -= AX * Math.round(dx / AX); dy -= Math.round(dy); }
         const d = dx * dx + dy * dy;
         if (m < k) { let q = m++; while (q > 0 && bestD[q - 1] > d) { bestD[q] = bestD[q - 1]; bestI[q] = bestI[q - 1]; q--; } bestD[q] = d; bestI[q] = j; }
         else if (d < bestD[k - 1]) { let q = k - 1; while (q > 0 && bestD[q - 1] > d) { bestD[q] = bestD[q - 1]; bestI[q] = bestI[q - 1]; q--; } bestD[q] = d; bestI[q] = j; }
@@ -117,7 +117,7 @@ import "../../styles/hnw-lab.css";
       for (let q = 0; q < m; q++) {
         const j = bestI[q];
         let dx = x[j] - x[i], dy = y[j] - y[i];
-        if (wrap) { dx -= Math.round(dx); dy -= Math.round(dy); }
+        if (wrap) { dx -= AX * Math.round(dx / AX); dy -= Math.round(dy); }
         mvx += vx[j]; mvy += vy[j]; cx += dx; cy += dy;
         const d = Math.sqrt(bestD[q]);
         if (d < SEP_R && d > 1e-6) { const w = (SEP_R - d) / (d * SEP_R); px -= dx * w; py -= dy * w; }
@@ -126,15 +126,14 @@ import "../../styles/hnw-lab.css";
       if (m) { mvx /= m; mvy /= m; cx /= m; cy /= m; }
       let gx = 1.25 * p.a * (mvx - vx[i]) + 1.3 * p.c * cx + 1.1 * p.s * px * V0;
       let gy = 1.25 * p.a * (mvy - vy[i]) + 1.3 * p.c * cy + 1.1 * p.s * py * V0;
-      // Stay near the roost.
-      const ox = x[i] - 0.5, oy = y[i] - 0.5, od = Math.hypot(ox, oy);
-      if (!wrap && od > ROOST) { gx -= (ox / od) * (od - ROOST) * 4.5; gy -= (oy / od) * (od - ROOST) * 4.5; }
-      // Flee the falcon.
+      if (!wrap) {
+        const ox = x[i] - 0.5, oy = y[i] - 0.5, od = Math.hypot(ox, oy);
+        if (od > ROOST) { gx -= (ox / od) * (od - ROOST) * 4.5; gy -= (oy / od) * (od - ROOST) * 4.5; }
+      }
       if (falcon) {
         const fx = x[i] - falcon.x, fy = y[i] - falcon.y, fd = Math.hypot(fx, fy);
         if (fd < 0.14 && fd > 1e-4) { const w = (0.14 - fd) * 40; gx += (fx / fd) * w; gy += (fy / fd) * w; }
       }
-      // A little restlessness in every bird.
       const jit = (f.r() - 0.5) * 2.4;
       gx += -vy[i] * jit; gy += vx[i] * jit;
       ax[i] = gx; ay[i] = gy;
@@ -146,21 +145,23 @@ import "../../styles/hnw-lab.css";
       const nsp = sp + (target - sp) * 0.5 + (V0 - sp) * 0.02;
       vx[i] *= nsp / sp; vy[i] *= nsp / sp;
       x[i] += vx[i] * dt; y[i] += vy[i] * dt;
-      if (wrap) { x[i] -= Math.floor(x[i]); y[i] -= Math.floor(y[i]); }
+      if (wrap) { x[i] -= AX * Math.floor(x[i] / AX); y[i] -= Math.floor(y[i]); }
       const s = Math.hypot(vx[i], vy[i]);
       sx += vx[i] / s; sy += vy[i] / s;
     }
     f.phi = Math.hypot(sx, sy) / n;
   }
 
+  // Dark birds on a pale evening sky, with soft motion trails.
   function drawBirds(cv, f, opts = {}) {
     const { ctx, w, h } = cv;
-    const S = Math.min(w, h), ox = (w - S) / 2, oy = (h - S) / 2;
-    ctx.fillStyle = "rgba(17, 40, 45, 0.38)";
+    if (!w) return;
+    const S = opts.wrap ? h : Math.min(w, h), ox = opts.wrap ? 0 : (w - S) / 2, oy = opts.wrap ? 0 : (h - S) / 2;
+    ctx.fillStyle = "rgba(240, 246, 250, 0.45)";
     ctx.fillRect(0, 0, w, h);
     ctx.lineCap = "round";
-    ctx.lineWidth = 1.7;
-    ctx.strokeStyle = COLORS.gold;
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = COLORS.deep;
     ctx.beginPath();
     for (let i = 0; i < f.n; i++) {
       const s = Math.hypot(f.vx[i], f.vy[i]) || 1, len = 5.5;
@@ -170,25 +171,25 @@ import "../../styles/hnw-lab.css";
     ctx.stroke();
     if (opts.focus) {
       const X = ox + f.x[0] * S, Y = oy + f.y[0] * S;
-      ctx.strokeStyle = "rgba(238, 138, 106, 0.85)"; ctx.lineWidth = 1;
+      const rel = (j) => { let dx = f.x[j] - f.x[0], dy = f.y[j] - f.y[0]; dx -= f.ax * Math.round(dx / f.ax); dy -= Math.round(dy); return [X + dx * S, Y + dy * S]; };
+      ctx.strokeStyle = "rgba(207, 66, 87, 0.7)"; ctx.lineWidth = 1.2;
       ctx.beginPath();
-      const rel = (j) => { let dx = f.x[j] - f.x[0], dy = f.y[j] - f.y[0]; dx -= Math.round(dx); dy -= Math.round(dy); return [X + dx * S, Y + dy * S]; };
       for (const j of f.nb) { ctx.moveTo(X, Y); ctx.lineTo(...rel(j)); }
       ctx.stroke();
-      ctx.fillStyle = COLORS.coral;
-      for (const j of f.nb) { ctx.beginPath(); ctx.arc(...rel(j), 2.6, 0, 7); ctx.fill(); }
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(X, Y, 4, 0, 7); ctx.fill();
+      ctx.fillStyle = COLORS.rose;
+      for (const j of f.nb) { ctx.beginPath(); ctx.arc(...rel(j), 2.8, 0, 7); ctx.fill(); }
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(X, Y, 6, 0, 7); ctx.fill();
+      ctx.fillStyle = COLORS.coral; ctx.beginPath(); ctx.arc(X, Y, 4.2, 0, 7); ctx.fill();
     }
     if (opts.falcon) {
       const X = ox + opts.falcon.x * S, Y = oy + opts.falcon.y * S, a = Math.atan2(opts.falcon.vy, opts.falcon.vx);
       ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
-      ctx.fillStyle = COLORS.coral; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-8, -10); ctx.lineTo(-3, 0); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = COLORS.berry; ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(-9, -11); ctx.lineTo(-3, 0); ctx.lineTo(-9, 11); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
-    return { S, ox, oy };
   }
 
-  // Panel 2: the living flock.
+  // View 1: the living flock.
   const cv1 = canvas(document.getElementById("mur-flock"));
   let flock = makeFlock(ui.get("n"), 7, false);
   let falcon = null;
@@ -198,15 +199,14 @@ import "../../styles/hnw-lab.css";
   function writeCap() {
     const p = P();
     cap.innerHTML = falcon
-      ? `A falcon dives. The birds nearest it swerve, and the swerve passes from neighbour to neighbour. <b>Order ${fmt(flock.phi, 2)}</b>.`
+      ? `A falcon dives. The birds nearest it swerve, and the swerve passes from neighbour to neighbour across the flock. <b>Order ${fmt(flock.phi, 2)}</b>.`
       : `${flock.n} birds, each watching <b>${p.k}</b> ${p.k === 1 ? "neighbour" : "neighbours"}. The flock is ${words(flock.phi)}: <b>order ${fmt(flock.phi, 2)}</b>, where 1 means every bird flies the same way.`;
   }
   loop(cv1.ctx.canvas, (dt) => {
     const p = P();
-    const sub = 2;
-    for (let s = 0; s < sub; s++) {
-      if (falcon) { falcon.x += falcon.vx * dt / sub; falcon.y += falcon.vy * dt / sub; if (falcon.x > 1.15 || falcon.y > 1.15 || falcon.x < -0.15 || falcon.y < -0.15) falcon = null; }
-      step(flock, p, dt / sub, falcon);
+    for (let s = 0; s < 2; s++) {
+      if (falcon) { falcon.x += falcon.vx * dt / 2; falcon.y += falcon.vy * dt / 2; if (falcon.x > 1.15 || falcon.y > 1.15 || falcon.x < -0.15 || falcon.y < -0.15) falcon = null; }
+      step(flock, p, dt / 2, falcon);
     }
     drawBirds(cv1, flock, { falcon });
     capT += dt; if (capT > 0.4) { capT = 0; writeCap(); }
@@ -217,20 +217,27 @@ import "../../styles/hnw-lab.css";
     falcon = { x: sx, y: sy, vx: ((cx - sx) / d) * 0.55, vy: ((cy - sy) / d) * 0.55 };
   });
 
-  // Panel 3: from chaos to order, with one bird's neighbours drawn in.
-  const cv2 = canvas(document.getElementById("mur-grow"));
+  // View 2: from chaos to order, in an open sky that wraps round at the edges.
   const cap2 = document.getElementById("mur-cap2");
   const playBtn = document.getElementById("mur-play");
   const DURATION = 14;
-  let grow, t, hist, playing = !reduceMotion();
-  const restart = () => { grow = makeFlock(Math.min(ui.get("n"), 260), 21, true); t = 0; hist = []; cv2.ctx.fillStyle = COLORS.ink; cv2.ctx.fillRect(0, 0, cv2.w, cv2.h); };
+  let grow = null, t = 0, hist = [], playing = !reduceMotion();
+  let cv2 = { w: 0, h: 0 };
+  function restart() {
+    const ax = cv2.w && cv2.h ? cv2.w / cv2.h : 1.6;
+    grow = makeFlock(Math.min(ui.get("n"), 280), 21, true, ax); t = 0; hist = [];
+    if (cv2.w) { cv2.ctx.fillStyle = COLORS.surface; cv2.ctx.fillRect(0, 0, cv2.w, cv2.h); }
+  }
+  cv2 = canvas(document.getElementById("mur-grow"), () => { if (t === 0) restart(); });
   restart();
   function drawChart() {
-    const { ctx, w, h } = cv2, ch = h * 0.2, y0 = h - 10, x0 = 12, x1 = w - 12;
-    ctx.fillStyle = "rgba(17, 40, 45, 0.92)"; ctx.fillRect(0, h - ch - 18, w, ch + 18);
-    ctx.strokeStyle = COLORS.faint; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y0 - ch); ctx.lineTo(x1, y0 - ch); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
-    ctx.fillStyle = COLORS.soft; ctx.font = "11px 'IBM Plex Sans', sans-serif"; ctx.fillText("order 1", x0, y0 - ch - 4);
-    ctx.strokeStyle = COLORS.mint; ctx.lineWidth = 2; ctx.beginPath();
+    const { ctx, w, h } = cv2;
+    if (!w) return;
+    const ch = h * 0.16, y0 = h - 14, x0 = 14, x1 = w - 14;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.9)"; ctx.fillRect(0, h - ch - 30, w, ch + 30);
+    ctx.strokeStyle = COLORS.line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y0 - ch); ctx.lineTo(x1, y0 - ch); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
+    ctx.fillStyle = COLORS.muted; ctx.font = MONO; ctx.fillText("order 1", x0, y0 - ch - 5); ctx.fillText(`${DURATION} seconds`, x1 - 74, y0 - ch - 5);
+    ctx.strokeStyle = COLORS.web; ctx.lineWidth = 2.2; ctx.beginPath();
     hist.forEach(([tt, phi], i) => { const X = x0 + (tt / DURATION) * (x1 - x0), Y = y0 - phi * ch; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
     ctx.stroke();
   }
@@ -241,7 +248,7 @@ import "../../styles/hnw-lab.css";
       if (!hist.length || t - hist[hist.length - 1][0] > 0.1) hist.push([t, grow.phi]);
       if (t >= DURATION) { playing = false; playBtn.textContent = "Play"; }
     }
-    drawBirds(cv2, grow, { focus: true });
+    drawBirds(cv2, grow, { focus: true, wrap: true });
     drawChart();
     cap2.innerHTML = t < 0.3
       ? "Every bird starts out heading in a random direction."
@@ -255,9 +262,10 @@ import "../../styles/hnw-lab.css";
   playBtn.addEventListener("click", () => { if (t >= DURATION) restart(); playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; });
   document.getElementById("mur-replay").addEventListener("click", () => { restart(); playing = true; playBtn.textContent = "Pause"; });
 
-  // Changing the number of birds rebuilds both flocks.
+  views(root, (v) => { if (v === "order") { requestAnimationFrame(() => { restart(); playing = !reduceMotion(); playBtn.textContent = playing ? "Pause" : "Play"; }); } });
+
   ui.onChange((name) => {
-    if (name === "n" || name === "*") { if (ui.get("n") !== flock.n) flock = makeFlock(ui.get("n"), 7, false); }
+    if ((name === "n" || name === "*") && ui.get("n") !== flock.n) flock = makeFlock(ui.get("n"), 7, false);
     writeCap();
   });
 </script>

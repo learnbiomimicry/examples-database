@@ -1,33 +1,32 @@
 ---
 // One main action (Practitioner Programme) and one quieter one (Short Course Set), per the beta rules.
+// Same look as the Practitioner block on case study pages.
 import { OFFERS } from "../../lib/config.js";
 import { win, steps } from "../../lib/timely.js";
 const { track = "hnw", heading = "Every Biomimicry Practitioner starts with an example like this one, and finishes with their own." } = Astro.props;
 const cohorts = steps(OFFERS.practitioner.cohorts);
 ---
-<div class="hnw-cta reveal">
-  <div>
-    <p class="hnw-label">{OFFERS.practitioner.name}</p>
-    <h2>{heading}</h2>
-    <p class="hnw-cta-text">Take a real challenge from your work and design a nature-inspired solution, with mentors, over {OFFERS.practitioner.duration}.</p>
-  </div>
-  <div class="hnw-cta-actions">
-    <a class="hnw-cta-btn" href={OFFERS.practitioner.href} data-track={`${track}-practitioner`}>
+<section class="pp reveal">
+  <p class="pp-label">{OFFERS.practitioner.name}</p>
+  <h2 class="pp-title">{heading}</h2>
+  <p class="pp-text">In the Practitioner Programme you take a real challenge from your work and design a nature-inspired solution, with mentors, over {OFFERS.practitioner.duration}.</p>
+  <div class="pp-actions">
+    <a class="pp-btn" href={OFFERS.practitioner.href} data-track={`${track}-practitioner`}>
       {cohorts.map((c) => <span {...win(c.from, c.until)}>{c.item ? `Join the ${c.item.month} cohort` : "Join the next cohort"}</span>)}
     </a>
-    <a class="hnw-cta-link" href={OFFERS.shortCourses.href} data-track={`${track}-short-courses`}>Or start with the Short Course Set <span aria-hidden="true">&rarr;</span></a>
+    <a class="pp-link" href={OFFERS.shortCourses.href} data-track={`${track}-short-courses`}>Or start with the Short Course Set <span aria-hidden="true">&rarr;</span></a>
   </div>
-</div>
+</section>
 
 <style>
-  .hnw-cta { margin-top: 48px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 32px; align-items: center; background: var(--t-cream); color: var(--t-ink); border-radius: var(--t-radius); padding: 36px; }
-  .hnw-cta .hnw-label { color: var(--t-rust); }
-  .hnw-cta h2 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin-top: 8px; color: var(--t-ink); }
-  .hnw-cta-text { margin-top: 10px; font-size: 16px; }
-  .hnw-cta-actions { display: grid; gap: 12px; justify-items: start; }
-  .hnw-cta-btn { display: inline-block; padding: 14px 26px; border-radius: 6px; background: var(--lb-web); color: #fff; font-weight: 600; text-decoration: none; transition: background .2s; }
-  .hnw-cta-btn:hover { background: var(--lb-deep); }
-  .hnw-cta-link { color: var(--t-ink); font-size: 15px; font-weight: 500; text-decoration: none; }
-  .hnw-cta-link:hover { text-decoration: underline; }
-  @media (max-width: 820px) { .hnw-cta { grid-template-columns: 1fr; padding: 26px; } }
+  .pp { margin: 8px 0 48px; padding: 32px; border-radius: 14px; background: linear-gradient(135deg, rgba(168, 218, 220, 0.45), rgba(135, 186, 217, 0.25)); border: 1px solid rgba(10, 69, 100, 0.12); }
+  .pp-label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.03em; color: rgba(94, 106, 114, 0.85); margin-bottom: 10px; }
+  .pp-title { font-family: var(--font-head); font-weight: 900; font-size: clamp(21px, 2.4vw, 26px); color: var(--lb-deep); margin-bottom: 12px; }
+  .pp-text { font-size: 16px; line-height: 1.7; color: rgba(35, 31, 32, 0.82); max-width: 40rem; }
+  .pp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 22px; }
+  .pp-btn { background: var(--lb-deep); color: #fff; text-decoration: none; padding: 13px 26px; border-radius: 999px; font-weight: 600; font-size: 15px; transition: background .2s, transform .2s; }
+  .pp-btn:hover { background: var(--action); transform: translateY(-1px); }
+  .pp-link { color: var(--primary); font-size: 14px; font-weight: 500; text-decoration: none; }
+  .pp-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 640px) { .pp { padding: 24px 20px; } }
 </style>

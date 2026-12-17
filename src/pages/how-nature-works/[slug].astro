@@ -1,7 +1,8 @@
 ---
-// How Nature Works deep dive: the LinkedIn clip as the header, then the story, an interactive
-// explainer (src/components/hnw/*Lab.astro), where else nature does it, and the real products
-// in the examples database that use it. Data: src/data/how-nature-works.js
+// How Nature Works deep dive, built on the case study template ([slug].astro): the LinkedIn clip
+// as the header, the title block, key figures, the story and the deep blue sidebar, then an
+// interactive explainer (src/components/hnw/*Lab.astro), a breakdown, where else nature does it,
+// and the products in the examples database that use it. Data: src/data/how-nature-works.js
 import Base from "../../layouts/Base.astro";
 import "../../styles/hnw.css";
 import Card from "../../components/Card.astro";
@@ -9,7 +10,7 @@ import HnwCta from "../../components/hnw/HnwCta.astro";
 import MurmurationLab from "../../components/hnw/MurmurationLab.astro";
 import GeckoLab from "../../components/hnw/GeckoLab.astro";
 import MantaLab from "../../components/hnw/MantaLab.astro";
-import { CASES, clipById, fmt } from "../../data/how-nature-works.js";
+import { CASES, FILTERS, clipById, fmt } from "../../data/how-nature-works.js";
 import { getExamples } from "../../lib/data.js";
 import { SITE } from "../../lib/config.js";
 
@@ -22,6 +23,7 @@ const c = CASES[slug];
 const clip = clipById(c.clip);
 const LABS = { murmuration: MurmurationLab, gecko: GeckoLab, manta: MantaLab };
 const Lab = LABS[c.lab];
+const doing = Object.fromEntries(FILTERS)[clip.filter];
 
 const all = await getExamples();
 const examples = c.examples.map((s) => all.find((e) => e.slug === s)).filter(Boolean);
@@ -40,110 +42,130 @@ const withTerms = (p) => {
   return h;
 };
 const intro = c.intro.map(withTerms);
+const shot = new Date(clip.stats.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 const url = `${SITE.url}/how-nature-works/${slug}/`;
 const jsonLd = [
   { "@context": "https://schema.org", "@type": "Article", headline: c.seoTitle, description: c.description, url, about: c.organism, author: { "@type": "Organization", name: "Learn Biomimicry" }, citation: c.sources.map(([t]) => t) },
-  { "@context": "https://schema.org", "@type": "VideoObject", name: `${clip.organism}: ${clip.hook}`, description: clip.caption, thumbnailUrl: clip.poster, contentUrl: clip.video, uploadDate: clip.stats.date },
+  ...(clip.poster ? [{ "@context": "https://schema.org", "@type": "VideoObject", name: `${clip.organism}: ${clip.hook}`, description: clip.caption, thumbnailUrl: clip.poster, contentUrl: clip.video, uploadDate: clip.stats.date }] : []),
 ];
 const breadcrumbs = [{ name: "Examples", href: "/" }, { name: "How Nature Works", href: "/how-nature-works/" }, { name: c.title, href: `/how-nature-works/${slug}/` }];
+const portrait = clip.size[1] > clip.size[0];
 ---
 <Base title={c.seoTitle} description={c.description} image={clip.poster} jsonLd={jsonLd} breadcrumbs={breadcrumbs}>
   <main class="hnw hnw-case">
-    <!-- VIDEO HEADER -->
-    <header class="hero" id="hero">
-      <div class="hero-bg" aria-hidden="true"><img src={clip.poster} alt="" /></div>
-      <div class="container hero-grid">
-        <div class="hero-text">
-          <nav class="hero-crumbs" aria-label="Breadcrumb"><a href="/how-nature-works/" data-track="hnw-case-crumb">How Nature Works</a> <span aria-hidden="true">/</span> {c.pattern}</nav>
-          <p class="hero-org fade-up">{c.organism}</p>
-          <h1 class="fade-up-1">{c.title}</h1>
-          <p class="hnw-sub hero-tag fade-up-2">{c.tagline}</p>
-          <p class="hero-proof fade-up-2">
-            <span class="hnw-heart"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.4C.4 8.4 2.4 4.5 6.1 4.5c2.2 0 3.6 1.2 4.4 2.4h3c.8-1.2 2.2-2.4 4.4-2.4 3.7 0 5.7 3.9 4.1 7.1C19.5 16.4 12 21 12 21Z"/></svg>{fmt(clip.stats.reactions)} reactions</span>
-            <span>{fmt(clip.stats.shares)} shares</span>
-            <span>Seen {fmt(clip.stats.impressions)} times on LinkedIn</span>
-          </p>
-          <div class="hero-actions fade-up-3">
-            <button type="button" class="hero-sound" id="hero-sound" data-track="hnw-case-sound" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mute" d="m23 9-6 6M17 9l6 6"/></svg>
-              <span>Sound on</span>
-            </button>
-            <a class="hero-down" href="#explain" data-track="hnw-case-explain">See how it works <span aria-hidden="true">&darr;</span></a>
-          </div>
-        </div>
-        <div class="hero-frame fade-up-2">
-          <video id="hero-video" src={clip.video} poster={clip.poster} autoplay muted loop playsinline preload="metadata" aria-label={`Video: ${clip.organism}. ${clip.hook}`}></video>
-        </div>
+    <div class="container wrap">
+      <a class="crumb" href="/how-nature-works/" data-track="hnw-case-crumb"><span aria-hidden="true">&larr;</span> How Nature Works</a>
+
+      <!-- Video header -->
+      <div class:list={["hero-video", { portrait }]} id="hero">
+        {portrait && clip.poster && <img class="hero-backdrop" src={clip.poster} alt="" aria-hidden="true" />}
+        <video id="hero-video" src={clip.video} poster={clip.poster ?? undefined} autoplay muted loop playsinline preload="metadata" style={`aspect-ratio: ${clip.size[0]} / ${clip.size[1]}`} aria-label={`Video: ${clip.organism}. ${clip.hook}`}></video>
+        <button type="button" class="hero-sound" id="hero-sound" data-track="hnw-case-sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mute" d="m23 9-6 6M17 9l6 6"/></svg>
+          <span>Watch with sound</span>
+        </button>
       </div>
-    </header>
 
-    <div class="container case-body">
-      <!-- STORY -->
-      <section class="row-2" id="explain">
-        <article class="hnw-cream reveal">
-          <h2>{c.pattern}</h2>
-          <p class="tag">{c.tagline}</p>
-          {intro.map((p) => <p set:html={p} />)}
-        </article>
-        <aside class="hnw-dark good reveal">
-          <p class="hnw-label">What it's good for</p>
-          <p class="good-text">{c.goodFor}</p>
+      <div class="title-block">
+        <div class="tags">
+          <a class="tag first" href="/how-nature-works/">How Nature Works</a>
+          <span class="tag">{doing}</span>
+          <span class="tag">{c.pattern}</span>
+        </div>
+        <p class="inspired">Inspired by: <em>{c.organism}</em></p>
+        <h1>{c.title}</h1>
+        <p class="tagline">{c.tagline}</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="cols">
+        <div class="main">
+          <div class="stats">
+            {c.facts.map(([n, l]) => <div class="stat"><p class="stat-n">{n}</p><p class="stat-l">{l}</p></div>)}
+          </div>
+          <section class="story">
+            <div class="problem">
+              <p class="hnw-label">The question</p>
+              <p class="problem-text">{c.question}</p>
+            </div>
+            {intro.map((p) => <p set:html={p} />)}
+          </section>
+        </div>
+
+        <aside class="side">
+          <div class="side-inner">
+            <div class="side-block">
+              <p class="side-label">At a glance</p>
+              <div class="glance">
+                <div><p class="g-label">Organism</p><p class="g-value serif">{c.organism}</p></div>
+                <div><p class="g-label">What nature is doing</p><p class="g-value accent">{doing}</p></div>
+                <div><p class="g-label">The principle</p><p class="g-value">{c.pattern}</p></div>
+                <div><p class="g-label">Used in</p><p class="g-value">{c.usedIn}</p></div>
+              </div>
+            </div>
+            <div class="side-block last">
+              <p class="side-label">On LinkedIn</p>
+              <div class="li-stats">
+                <p><span>{fmt(clip.stats.reactions)}</span> reactions</p>
+                <p><span>{fmt(clip.stats.shares)}</span> shares</p>
+                <p><span>{fmt(clip.stats.impressions)}</span> views</p>
+              </div>
+              <a class="side-btn" href="/how-nature-works/" data-track="hnw-case-side-wall">See every clip</a>
+            </div>
+          </div>
         </aside>
-      </section>
+      </div>
+    </div>
 
-      <!-- INTERACTIVE -->
+    <div class="container wrap">
+      <div class="divider tall"></div>
       <Lab />
 
-      <!-- WHY IT WORKS -->
-      <section class="why reveal">
-        <p class="hnw-label">Why it works</p>
-        <div class="why-grid">
-          {c.why.map(([h, t], i) => (
-            <div class="hnw-card why-card"><span class="why-n">{i + 1}</span><h3>{h}</h3><p>{t}</p></div>
-          ))}
+      <div class="divider tall"></div>
+      <section class="breakdown reveal">
+        <p class="hnw-label">Biomimicry breakdown</p>
+        <h2>Why it works</h2>
+        <p class="section-sub">{c.goodFor}</p>
+        <div class="table">
+          <div class="tr th"><div>Idea</div><div>What nature does</div></div>
+          {c.why.map(([term, def], i) => <div class:list={["tr", { odd: i % 2 === 1 }]}><div class="term">{term}</div><div class="def">{def}</div></div>)}
         </div>
       </section>
 
-      <!-- FIND IT IN NATURE / DID YOU KNOW -->
-      <section class="row-2 reveal">
-        <div class="hnw-card">
-          <p class="hnw-label">Find it in nature</p>
-          <div class="find-grid">
-            {c.findInNature.map(([h, t]) => <div class="find"><h3>{h}</h3><p>{t}</p></div>)}
-          </div>
-        </div>
-        <aside class="hnw-dark">
+      <section class="elsewhere reveal">
+        <p class="hnw-label">Find it in nature</p>
+        <h2>Where else nature does this</h2>
+        <ol class="prompt-grid">
+          {c.findInNature.map(([h, t], i) => <li class="prompt"><span class="prompt-n">{i + 1}</span><span class="prompt-text"><b>{h}.</b> {t}</span></li>)}
+        </ol>
+        <div class="problem dyk">
           <p class="hnw-label">Did you know</p>
-          <blockquote class="dyk">{c.didYouKnow}</blockquote>
-        </aside>
+          <p class="problem-text">{c.didYouKnow}</p>
+        </div>
       </section>
-
-      <!-- INNOVATIONS -->
-      {examples.length > 0 && (
-        <section class="innov reveal">
-          <div class="innov-head">
-            <p class="hnw-label">From nature to innovation</p>
-            <h2>Where people have put it to work</h2>
-          </div>
-          <div class="grid-3 innov-grid">{examples.map((e) => <Card e={e} />)}</div>
-        </section>
-      )}
 
       <HnwCta track={`hnw-${c.lab}`} />
+    </div>
 
-      <!-- MORE -->
-      <section class="more reveal">
-        <div class="more-head">
-          <p class="hnw-label">More deep dives</p>
-          <a class="hnw-btn" href="/how-nature-works/" data-track="hnw-case-back">See every clip</a>
+    {examples.length > 0 && (
+      <section class="related reveal">
+        <div class="container wrap">
+          <div class="rel-head"><h2>Where people have put it to work</h2><div class="rule"></div></div>
+          <div class="grid-3">{examples.map((e) => <Card e={e} />)}</div>
         </div>
+      </section>
+    )}
+
+    <div class="container wrap">
+      <section class="more reveal">
+        <div class="rel-head"><h2>More from How Nature Works</h2><div class="rule"></div><a class="more-all" href="/how-nature-works/" data-track="hnw-case-back">See every clip <span aria-hidden="true">&rarr;</span></a></div>
         <div class="more-grid">
           {others.map((o) => (
-            <a class="more-tile" href={`/how-nature-works/${o.slug}/`} data-track={`hnw-case-more-${o.lab}`}>
-              <img src={o.clip.poster} alt="" loading="lazy" />
-              <span class="more-shade"></span>
-              <span class="more-text"><span class="tile-org">{o.organism}</span><span class="more-title">{o.title}</span></span>
+            <a class="more-card" href={`/how-nature-works/${o.slug}/`} data-track={`hnw-case-more-${o.lab}`}>
+              <span class="more-img">{o.clip.poster && <img src={o.clip.poster} alt="" loading="lazy" />}</span>
+              <span class="more-body"><span class="more-org">{o.organism}</span><span class="more-title">{o.title}</span></span>
             </a>
           ))}
         </div>
@@ -152,90 +174,116 @@ const breadcrumbs = [{ name: "Examples", href: "/" }, { name: "How Nature Works"
       <section class="sources">
         <p class="hnw-label">Sources</p>
         <ol>{c.sources.map(([t, href]) => <li>{href ? <a href={href} target="_blank" rel="noopener">{t}</a> : t}</li>)}</ol>
-        <p class="sources-note">Clip first shared on the Learn Biomimicry LinkedIn page on {new Date(clip.stats.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.</p>
+        <p class="sources-note">Clip first shared on the Learn Biomimicry LinkedIn page on {shot}.</p>
       </section>
     </div>
   </main>
 </Base>
 
 <style>
-  /* Header: the clip sits in a frame over a blurred still of itself. A landscape clip
-     switches to full bleed (class is-wide, set once its size is known). */
-  .hero { position: relative; overflow: hidden; background: #0d2226; isolation: isolate; }
-  .hero-bg { position: absolute; inset: -40px; z-index: -1; }
-  .hero-bg img { width: 100%; height: 100%; object-fit: cover; filter: blur(34px) saturate(1.15) brightness(0.55); transform: scale(1.1); }
-  .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(13, 34, 38, 0.92) 0%, rgba(13, 34, 38, 0.55) 55%, rgba(13, 34, 38, 0.2) 100%), linear-gradient(180deg, rgba(23, 56, 64, 0) 70%, var(--t-bg) 100%); }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 48px; align-items: center; min-height: min(82vh, 760px); padding-top: 48px; padding-bottom: 56px; }
-  .hero-frame { justify-self: center; width: 100%; max-width: 460px; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08); background: #000; }
-  .hero-frame video { display: block; width: 100%; max-height: 72vh; object-fit: cover; }
-  .hero-crumbs { font-size: 13px; color: rgba(255, 255, 255, 0.6); margin-bottom: 22px; }
-  .hero-crumbs a { color: var(--t-aqua); text-decoration: none; }
-  .hero-crumbs a:hover { text-decoration: underline; }
-  .hero-org { font-size: 14px; font-weight: 600; letter-spacing: 0.06em; color: var(--t-aqua); }
-  .hero h1 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(2.5rem, 5.4vw, 4.6rem); line-height: 1.05; color: var(--t-cream); margin-top: 10px; letter-spacing: -0.015em; }
-  .hero-tag { font-size: clamp(1.2rem, 2vw, 1.6rem); margin-top: 14px; }
-  .hero-proof { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 22px; font-size: 14px; color: rgba(255, 255, 255, 0.72); }
-  .hero-proof .hnw-heart svg { color: var(--t-coral); }
-  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 30px; }
-  .hero-sound { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; border: 0; background: var(--t-gold); color: var(--t-ink); font-weight: 600; font-size: 15px; }
-  .hero-sound svg { width: 18px; height: 18px; }
+  .wrap { max-width: 1152px; }
+  .hnw-case { padding-top: 24px; }
+  .crumb { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.03em; color: var(--muted-foreground); text-decoration: none; margin-bottom: 24px; transition: color .2s; }
+  .crumb:hover { color: var(--foreground); }
+
+  /* Video header: a landscape clip fills the width; a portrait clip sits centred over a soft, blurred still of itself. */
+  .hero-video { position: relative; border-radius: 12px; overflow: hidden; background: var(--surface); display: flex; justify-content: center; isolation: isolate; }
+  .hero-video video { display: block; width: 100%; max-height: 560px; object-fit: cover; background: #0b1f2a; }
+  .hero-video.portrait { background: linear-gradient(135deg, rgba(168, 218, 220, 0.6), rgba(135, 186, 217, 0.45)); padding: 24px 0; }
+  .hero-video.portrait video { width: auto; height: min(520px, 70vh); max-width: 100%; border-radius: 10px; box-shadow: 0 20px 50px rgba(10, 69, 100, 0.28); }
+  .hero-backdrop { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(30px) saturate(1.1); opacity: .55; z-index: -1; }
+  .hero-sound { position: absolute; left: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.94); color: var(--lb-deep); font-size: 13.5px; font-weight: 600; box-shadow: 0 4px 16px rgba(10, 69, 100, 0.2); transition: background .2s; }
+  .hero-sound:hover { background: #fff; }
+  .hero-sound svg { width: 16px; height: 16px; }
   .hero-sound .wave { display: none; }
   .hero-sound[aria-pressed="true"] .wave { display: inline; }
   .hero-sound[aria-pressed="true"] .mute { display: none; }
-  .hero-down { color: #fff; font-weight: 500; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.35); padding-bottom: 2px; }
-  .hero-down:hover { border-color: var(--t-gold); }
-  .hero.is-wide .hero-grid { grid-template-columns: 1fr; min-height: min(86vh, 820px); align-items: end; }
-  .hero.is-wide .hero-frame { position: absolute; inset: 0; max-width: none; border-radius: 0; box-shadow: none; z-index: -2; }
-  .hero.is-wide .hero-frame video { height: 100%; max-height: none; }
-  .hero.is-wide::after { background: linear-gradient(0deg, var(--t-bg) 0%, rgba(13, 34, 38, 0.7) 35%, rgba(13, 34, 38, 0.15) 75%), linear-gradient(90deg, rgba(13, 34, 38, 0.6), rgba(13, 34, 38, 0) 60%); }
-  .hero.is-wide .hero-text { max-width: 760px; }
-  @media (max-width: 860px) {
-    .hero-grid { grid-template-columns: 1fr; gap: 28px; min-height: 0; padding-top: 28px; }
-    .hero-frame { order: -1; max-width: 380px; }
-    .hero::after { background: linear-gradient(180deg, rgba(13, 34, 38, 0.35) 0%, rgba(13, 34, 38, 0.85) 60%, var(--t-bg) 100%); }
-  }
 
-  .case-body { display: grid; gap: 28px; padding-top: 8px; }
-  .row-2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; }
-  @media (max-width: 900px) { .row-2 { grid-template-columns: 1fr; } }
-  .good { display: flex; flex-direction: column; gap: 16px; }
-  .good-text { font-size: 17px; line-height: 1.7; color: rgba(255, 255, 255, 0.9); }
+  .title-block { margin-top: 32px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; padding: 4px 12px; border: 1px solid var(--border); border-radius: 20px; color: var(--muted-foreground); text-decoration: none; transition: border-color .2s, color .2s; }
+  .tag.first { border-color: rgba(10, 69, 100, 0.3); color: var(--primary); }
+  a.tag:hover { border-color: var(--action); color: var(--primary); }
+  .inspired { font-family: var(--font-sub); font-style: italic; color: var(--primary); font-size: 16px; margin-bottom: 4px; }
+  .title-block h1 { font-family: var(--font-serif); font-weight: 500; font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.15; margin-bottom: 8px; }
+  .tagline { font-size: 18px; color: var(--muted-foreground); }
+  .divider { border-top: 1px solid var(--border); margin: 24px 0 32px; }
+  .divider.tall { margin: 16px 0 48px; }
+  .cols { display: flex; flex-direction: row-reverse; gap: 64px; align-items: flex-start; }
+  .main { flex: 1; min-width: 0; }
+  .side { width: 256px; flex: none; position: sticky; top: 96px; }
+  @media (max-width: 1024px) { .cols { flex-direction: column; gap: 40px; } .side { width: 100%; position: static; } }
 
-  .why .hnw-label { margin-bottom: 14px; }
-  .why-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-  @media (max-width: 820px) { .why-grid { grid-template-columns: 1fr; } }
-  .why-card { display: grid; gap: 8px; align-content: start; }
-  .why-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--t-inset); color: var(--t-gold); font-family: var(--font-serif); font-weight: 600; }
-  .why-card h3 { font-family: var(--font-serif); font-weight: 600; font-size: 1.2rem; color: var(--t-cream); }
-  .why-card p { font-size: 15.5px; line-height: 1.65; color: rgba(255, 255, 255, 0.82); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 40px; }
+  .stat { background: var(--card); padding: 20px 22px; text-align: center; }
+  .stat-n { font-family: var(--font-head); font-weight: 900; font-size: clamp(26px, 3vw, 34px); color: var(--foreground); margin-bottom: 4px; line-height: 1.1; }
+  .stat-l { font-size: 12px; font-weight: 500; line-height: 1.45; color: rgba(35, 31, 32, 0.75); }
+  @media (max-width: 640px) { .stats { grid-template-columns: 1fr; } }
 
-  .find-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
-  @media (max-width: 700px) { .find-grid { grid-template-columns: 1fr; } }
-  .find { background: var(--t-inset); border-radius: 14px; padding: 16px; border-top: 3px solid var(--t-mint); }
-  .find h3 { font-family: var(--font-serif); font-weight: 600; font-size: 1.05rem; color: var(--t-cream); }
-  .find p { font-size: 14.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.78); margin-top: 6px; }
-  .dyk { margin: 18px 0 0; padding-left: 16px; border-left: 3px solid var(--t-gold); font-size: 17px; line-height: 1.7; color: rgba(255, 255, 255, 0.92); }
+  .story { margin-bottom: 24px; font-size: 15.5px; line-height: 1.9; color: rgba(35, 31, 32, 0.82); }
+  .story p + p { margin-top: 20px; }
+  .problem { margin-bottom: 32px; padding: 20px; border-left: 2px solid rgba(10, 69, 100, 0.4); background: rgba(10, 69, 100, 0.04); }
+  .problem-text { font-family: var(--font-serif); font-style: italic; font-size: 16px; color: rgba(35, 31, 32, 0.85); line-height: 1.7; }
 
-  .innov-head { margin-bottom: 18px; }
-  .innov-head h2 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(1.5rem, 2.6vw, 2rem); color: var(--t-cream); margin-top: 6px; }
-  .innov-grid { color: var(--foreground); }
-  .innov-grid :global(.ex-card) { background: #fff; border-radius: 14px; }
+  .side-inner { border-radius: 14px; background: var(--sidebar); color: #fff; overflow: hidden; }
+  .side-block { padding: 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+  .side-block.last { border-bottom: 0; }
+  .side-label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.03em; color: rgba(255, 255, 255, 0.55); display: block; margin-bottom: 16px; }
+  .glance { display: flex; flex-direction: column; gap: 16px; }
+  .g-label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.03em; color: rgba(255, 255, 255, 0.45); margin-bottom: 4px; }
+  .g-value { font-size: 13px; font-weight: 300; line-height: 1.45; color: rgba(255, 255, 255, 0.82); }
+  .g-value.serif { font-family: var(--font-serif); font-style: italic; font-size: 14px; color: #fff; }
+  .g-value.accent { color: var(--lb-aqua); }
+  .li-stats { display: grid; gap: 6px; margin-bottom: 18px; font-size: 13px; color: rgba(255, 255, 255, 0.7); }
+  .li-stats span { font-family: var(--font-serif); font-size: 17px; color: #fff; margin-right: 4px; }
+  .side-btn { display: block; text-align: center; padding: 10px; border: 1px solid var(--lb-aqua); border-radius: 8px; color: var(--lb-aqua); text-decoration: none; font-size: 12px; letter-spacing: 0.03em; transition: background .2s; }
+  .side-btn:hover { background: rgba(255, 255, 255, 0.07); }
 
-  .more-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-  .more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .breakdown, .elsewhere { margin-bottom: 56px; }
+  .breakdown h2, .elsewhere h2 { font-family: var(--font-serif); font-weight: 500; font-size: 24px; margin-bottom: 8px; }
+  .section-sub { font-size: 14.5px; color: var(--muted-foreground); margin-bottom: 24px; max-width: 46rem; line-height: 1.7; }
+  .elsewhere h2 { margin-bottom: 24px; }
+  .table { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .tr { display: grid; grid-template-columns: 200px 1fr; border-bottom: 1px solid var(--border); }
+  .tr:last-child { border-bottom: 0; }
+  .tr > div { padding: 16px 20px; }
+  .tr > div:first-child { border-right: 1px solid var(--border); }
+  .th { background: rgba(238, 243, 246, 0.6); }
+  .th > div { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.03em; color: var(--muted-foreground); padding-top: 12px; padding-bottom: 12px; }
+  .term { font-weight: 600; font-size: 14px; background: rgba(238, 243, 246, 0.35); }
+  .def { font-size: 14px; color: rgba(35, 31, 32, 0.8); line-height: 1.7; }
+  @media (max-width: 640px) { .tr { grid-template-columns: 110px 1fr; } .tr > div { padding: 12px; } }
+
+  .prompt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; list-style: none; padding: 0; margin: 0 0 24px; }
+  @media (max-width: 760px) { .prompt-grid { grid-template-columns: 1fr; } }
+  .prompt { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+  .prompt-n { font-family: var(--font-head); font-weight: 900; font-size: 18px; line-height: 1; color: var(--primary); margin-top: 2px; }
+  .prompt-text { font-size: 14px; color: rgba(35, 31, 32, 0.8); line-height: 1.65; }
+  .prompt-text b { color: var(--foreground); font-weight: 600; }
+  .dyk { margin-bottom: 0; border-left-color: var(--lb-amber); background: rgba(245, 178, 58, 0.08); }
+
+  .related { background: var(--surface); padding: 56px 0; margin-top: 8px; }
+  .rel-head { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .rel-head h2 { font-family: var(--font-head); font-weight: 900; font-size: clamp(1.3rem, 2.2vw, 1.6rem); white-space: nowrap; }
+  .rel-head .rule { flex: 1; height: 1px; background: var(--border); }
+  .more { margin-top: 56px; }
+  .more-all { font-size: 14px; color: var(--primary); text-decoration: none; white-space: nowrap; }
+  .more-all:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   @media (max-width: 640px) { .more-grid { grid-template-columns: 1fr; } }
-  .more-tile { position: relative; display: block; height: 220px; border-radius: var(--t-radius); overflow: hidden; text-decoration: none; background: var(--t-panel); transition: transform .5s var(--ease); }
-  .more-tile:hover { transform: translateY(-5px); }
-  .more-tile img { width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; }
-  .more-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 30, 35, 0.05) 30%, rgba(10, 30, 35, 0.9)); }
-  .more-text { position: absolute; left: 18px; right: 18px; bottom: 16px; display: grid; gap: 4px; }
-  .tile-org { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: var(--t-aqua); }
-  .more-title { font-family: var(--font-serif); font-weight: 600; font-size: 1.45rem; color: #fff; }
+  .more-card { display: flex; gap: 16px; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); text-decoration: none; color: inherit; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); transition: transform .7s var(--ease), box-shadow .7s var(--ease); }
+  .more-card:hover { transform: translateY(-8px); box-shadow: 0 24px 64px -12px rgba(10, 69, 100, 0.22); }
+  .more-img { width: 112px; height: 112px; flex: none; border-radius: 10px; overflow: hidden; background: rgba(10, 69, 100, 0.06); }
+  .more-img img { width: 100%; height: 100%; object-fit: cover; color: transparent; font-size: 0; }
+  .more-body { display: grid; gap: 4px; }
+  .more-org { font-family: var(--font-sub); font-style: italic; font-size: 12.5px; color: var(--primary); }
+  .more-title { font-family: var(--font-head); font-weight: 700; font-size: 18px; color: var(--foreground); }
+  .more-card:hover .more-title { color: var(--primary); }
 
-  .sources { font-size: 13.5px; color: var(--t-soft); }
-  .sources ol { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; }
-  .sources a { color: var(--t-soft); }
-  .sources a:hover { color: #fff; }
+  .sources { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted-foreground); }
+  .sources ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+  .sources a { color: inherit; }
+  .sources a:hover { color: var(--primary); }
   .sources-note { margin-top: 12px; }
 </style>
 
@@ -246,15 +294,12 @@ const breadcrumbs = [{ name: "Examples", href: "/" }, { name: "How Nature Works"
   if (v && hero && btn) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) { v.removeAttribute("autoplay"); v.pause(); }
-    const shape = () => { if (v.videoWidth && v.videoWidth / v.videoHeight > 1.25) hero.classList.add("is-wide"); };
-    v.addEventListener("loadedmetadata", shape);
-    shape();
-    v.addEventListener("error", () => hero.querySelector(".hero-frame")?.remove());
+    v.addEventListener("error", () => { btn.remove(); v.style.minHeight = "0"; });
     btn.addEventListener("click", () => {
       v.muted = !v.muted;
       if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); }
       btn.setAttribute("aria-pressed", String(!v.muted));
-      btn.querySelector("span")!.textContent = v.muted ? "Sound on" : "Sound off";
+      btn.querySelector("span")!.textContent = v.muted ? "Watch with sound" : "Sound off";
     });
     // Pause the header clip once it scrolls away, to save battery and data.
     new IntersectionObserver(([e]) => { if (reduce) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }).observe(hero);

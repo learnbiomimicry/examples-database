@@ -1,50 +1,14 @@
-/* How Nature Works: shared look for the video wall and the deep dives.
-   Dark teal surfaces with a cream story card, after Alistair's Nature's Pattern Explainer,
-   using Learn Biomimicry's amber and aqua as accents. */
-.hnw {
-  --t-bg: #173840;
-  --t-bg-2: #1c4049;
-  --t-panel: #21474f;
-  --t-inset: #11282d;
-  --t-line: rgba(255, 255, 255, 0.09);
-  --t-cream: #f4efe4;
-  --t-ink: #15313a;
-  --t-rust: #a2462a;
-  --t-amber: #f5b23a;
-  --t-gold: #f2cc6b;
-  --t-coral: #ee8a6a;
-  --t-aqua: #a8dadc;
-  --t-mint: #9fdcc0;
-  --t-text: rgba(255, 255, 255, 0.92);
-  --t-soft: rgba(255, 255, 255, 0.66);
-  --t-radius: 18px;
-  background: var(--t-bg);
-  color: var(--t-text);
-  font-family: var(--font-sans);
-  font-weight: 400;
-  padding-bottom: 72px;
-}
-.hnw a { color: inherit; }
-.hnw .serif { font-family: var(--font-serif); }
-.hnw-label { font-family: var(--font-sans); font-weight: 600; font-size: 13px; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.72); }
-.hnw-kicker { font-family: var(--font-sans); font-weight: 500; font-size: 13px; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.75); }
-.hnw-sub { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--t-gold); }
-.hnw-card { background: var(--t-panel); border: 1px solid var(--t-line); border-radius: var(--t-radius); padding: 22px; }
-.hnw-dark { background: var(--t-inset); border: 1px solid var(--t-line); border-radius: var(--t-radius); padding: 26px; }
-.hnw-cream { background: var(--t-cream); color: var(--t-ink); border-radius: var(--t-radius); padding: 32px 34px; }
-.hnw-cream h2 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(2rem, 3.6vw, 2.9rem); letter-spacing: -0.01em; color: var(--t-ink); }
-.hnw-cream .tag { font-family: var(--font-serif); font-style: italic; color: var(--t-rust); font-size: clamp(1.15rem, 1.8vw, 1.45rem); margin-top: 4px; }
-.hnw-cream p { font-size: 17px; line-height: 1.75; margin-top: 14px; }
-.hnw-term { border-bottom: 1px dotted currentColor; cursor: help; position: relative; }
+/* How Nature Works: shared styles for the video wall and the deep dives.
+   Built on the case study look: white pages, IBM Plex Serif titles, Lato headings,
+   mono labels, the deep blue sidebar and the Learn Biomimicry palette (see BRAND.md). */
+.hnw { padding-bottom: 56px; }
+.hnw-heart { display: inline-flex; align-items: center; gap: 5px; }
+.hnw-heart svg { width: 13px; height: 13px; color: var(--lb-coral); }
+.hnw-label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.03em; color: rgba(94, 106, 114, 0.75); margin-bottom: 10px; }
+.hnw-term { border-bottom: 1px dotted var(--lb-steel); cursor: help; position: relative; }
 .hnw-term:hover::after, .hnw-term:focus::after {
   content: attr(data-def); position: absolute; left: 0; top: calc(100% + 8px); z-index: 5; width: min(320px, 80vw);
-  background: var(--t-ink); color: #fff; font-size: 14px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  background: var(--lb-deep); color: #fff; font-family: var(--font-sans); font-style: normal; font-size: 13.5px; line-height: 1.55; padding: 10px 12px; border-radius: 10px; box-shadow: 0 10px 30px rgba(10, 69, 100, 0.25);
 }
-.hnw-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--t-line); background: var(--t-inset); color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; transition: background .2s, border-color .2s, color .2s; }
-.hnw-btn:hover { border-color: var(--t-gold); }
-.hnw-btn.is-on { background: var(--t-gold); color: var(--t-ink); border-color: var(--t-gold); }
-.hnw-chip { padding: 7px 15px; border-radius: 999px; border: 1px solid var(--t-line); background: var(--t-inset); color: #fff; font-size: 14px; transition: all .2s; }
-.hnw-chip:hover { border-color: var(--t-gold); }
-.hnw-chip.is-on { background: var(--t-gold); border-color: var(--t-gold); color: var(--t-ink); font-weight: 600; }
-.hnw-heart { display: inline-flex; align-items: center; gap: 5px; }
-.hnw-heart svg { width: 14px; height: 14px; }
+.hnw-link-btn { border: 0; background: none; padding: 0; color: var(--primary); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.hnw-link-btn:hover { color: var(--action); }

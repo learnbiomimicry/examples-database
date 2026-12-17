@@ -2,138 +2,132 @@
 // Gecko explainer: contact splitting on a rough surface, and peeling to let go.
 import "../../styles/hnw-lab.css";
 ---
-<section class="lab" id="lab-gecko" aria-label="Interactive gecko adhesion">
-  <div class="lab-grid">
-    <div class="hnw-card lab-rule">
-      <div class="lab-head">
-        <p class="hnw-label">1 · The rule</p>
-        <div class="lab-seg" role="group" aria-label="Maths level"><span>Maths</span><button type="button" data-level="basic">Basic</button><button type="button" data-level="mid">Mid</button><button type="button" data-level="pro">Pro</button></div>
-      </div>
-
-      <div class="rule-box basic" data-show="basic">Split one big contact into many tiny ones. More tips touch, and each gets close enough to pull. To let go, peel from the tip.</div>
-      <p class="explain" data-show="basic">A stiff pad only touches the highest bumps on a surface. Thousands of fine, flexible hairs reach down into the dips, and each tip comes within a fraction of a nanometre of the surface, close enough for van der Waals forces to pull. Try raising the split level on a rough surface.</p>
-
-      <div class="rule-box formula" data-show="mid">
-        F = A <span class="up">/</span> <span class="up">(</span>6&pi; D<sup>3</sup><span class="up">)</span><br />
-        F<sub>n</sub> = &radic;n &middot; F<sub>1</sub>
-      </div>
-      <p class="explain" data-show="mid">The first line is the van der Waals pull per area between two flat surfaces: halve the gap and the pull grows eight times. The second is contact splitting: divide one contact into n smaller ones and the grip grows with the square root of n (Arzt, Gorb and Spolenak, 2003).</p>
-      <dl class="symbols" data-show="mid">
-        <dt>F</dt><dd>pull per area</dd>
-        <dt>A</dt><dd>the Hamaker constant: how strongly the two materials attract</dd>
-        <dt>D</dt><dd>gap between the surfaces</dd>
-        <dt>n</dt><dd>number of tips the contact is split into</dd>
-        <dt>F<sub>1</sub></dt><dd>grip of one unsplit contact</dd>
-      </dl>
-
-      <div class="rule-box formula" data-show="pro">
-        F<sub>1</sub> = <span class="up">(</span>3/2<span class="up">)</span> &pi; W R<br />
-        F<sub>n</sub> = n &middot; <span class="up">(</span>3/2<span class="up">)</span> &pi; W R<span class="up">/</span>&radic;n = &radic;n F<sub>1</sub><br />
-        P<span class="up">/</span>b = W <span class="up">/</span> <span class="up">(</span>1 &minus; cos &theta;<span class="up">)</span>
-      </div>
-      <p class="explain" data-show="pro">For a rounded tip, the contact theory of Johnson, Kendall and Roberts gives a pull-off force that grows with the tip's radius R. Split it into n tips of radius R/&radic;n covering the same area, and the total grows as &radic;n. The last line is Kendall's peeling law: the force needed to peel falls steeply as the angle rises, which is how a gecko lets go.</p>
-      <dl class="symbols" data-show="pro">
-        <dt>W</dt><dd>work of adhesion: energy to separate a unit of area</dd>
-        <dt>R</dt><dd>radius of the tip</dd>
-        <dt>P, b</dt><dd>peel force, and the width of the toe</dd>
-        <dt>&theta;</dt><dd>peel angle, between toe and surface</dd>
-      </dl>
-
-      <div class="vars">
-        <div class="vars-head"><p class="vars-title">Change the variables</p><button type="button" class="hnw-btn" data-reset>Reset</button></div>
-        <div class="presets">
-          <button type="button" class="hnw-chip is-on" data-preset='{"level":3,"rough":45,"gap":0.4}'>Painted wall</button>
-          <button type="button" class="hnw-chip" data-preset='{"level":3,"rough":8,"gap":0.4}'>Glass</button>
-          <button type="button" class="hnw-chip" data-preset='{"level":3,"rough":95,"gap":0.4}'>Rough stone</button>
-          <button type="button" class="hnw-chip" data-preset='{"level":0,"rough":45,"gap":0.4}'>One stiff pad</button>
+<section class="lab reveal" id="lab-gecko" aria-label="Interactive gecko adhesion">
+  <div class="lab-intro">
+    <p class="hnw-label">Explore it yourself</p>
+    <h2>Split a toe pad into hairs</h2>
+    <p>Raise the split level and watch more tips reach a rough surface. Then switch views to see how a gecko lets go.</p>
+  </div>
+  <div class="lab-body">
+    <div class="lab-view">
+      <div class="lab-bar">
+        <div class="lab-tabs" role="tablist" aria-label="Views">
+          <button type="button" class="lab-tab" role="tab" data-view="split">Split the contact</button>
+          <button type="button" class="lab-tab" role="tab" data-view="peel">How it lets go</button>
         </div>
-        <label class="var" data-var="level"><span>Split level <span id="gk-level-name" class="muted-name"></span></span><span class="ctrl"><input class="num" type="number" value="3" min="0" max="4" step="1" /></span><input type="range" min="0" max="4" step="1" value="3" /></label>
+        <div class="lab-actions">
+          <button type="button" class="lab-btn" data-for="peel" id="gk-play">Pause</button>
+          <button type="button" class="lab-btn" data-for="peel" id="gk-replay">Replay</button>
+        </div>
+      </div>
+      <div class="stage" data-pane="split"><canvas id="gk-split" aria-label="A toe pad split into hairs, pressed onto a rough surface"></canvas><span class="stage-note" id="gk-tag"></span></div>
+      <div class="stage" data-pane="peel"><canvas id="gk-peel" aria-label="A gecko toe peeling away from a surface"></canvas><span class="stage-note">Side view of one toe</span></div>
+      <div data-pane="split">
+        <p class="cap" id="gk-cap" aria-live="polite"></p>
+        <div class="meter" aria-hidden="true"><i id="gk-meter"></i></div>
+      </div>
+      <p class="cap" data-pane="peel" id="gk-cap2" aria-live="polite"></p>
+    </div>
+
+    <div class="lab-side">
+      <div class="lab-rule">
+        <p class="hnw-label">The rule</p>
+        <p class="rule-text">Split one big contact into many tiny ones. More tips touch, and each gets close enough to pull. To let go, peel from the tip.</p>
+        <p class="rule-note">A stiff pad only touches the highest bumps on a surface. Fine, flexible hairs reach down into the dips, and each tip comes within a fraction of a nanometre, close enough for van der Waals forces to pull.</p>
+        <details class="maths">
+          <summary>Show the maths</summary>
+          <div class="formula">
+            F = A <span class="up">/</span> <span class="up">(</span>6&pi; D<sup>3</sup><span class="up">)</span><br />
+            F<sub>n</sub> = &radic;n &middot; F<sub>1</sub>
+          </div>
+          <p>The first line is the van der Waals pull per area between two flat surfaces: halve the gap and the pull grows eight times. The second is contact splitting: divide one contact into n smaller ones and the grip grows with the square root of n (Arzt, Gorb and Spolenak, 2003).</p>
+          <dl class="symbols">
+            <div><dt>F</dt><dd>pull per area</dd></div>
+            <div><dt>A</dt><dd>the Hamaker constant: how strongly two materials attract</dd></div>
+            <div><dt>D</dt><dd>gap between the surfaces</dd></div>
+            <div><dt>n</dt><dd>number of tips</dd></div>
+          </dl>
+          <details class="maths">
+            <summary>Go deeper</summary>
+            <div class="formula">
+              F<sub>1</sub> = <span class="up">(</span>3/2<span class="up">)</span> &pi; W R<br />
+              P<span class="up">/</span>b = W <span class="up">/</span> <span class="up">(</span>1 &minus; cos &theta;<span class="up">)</span>
+            </div>
+            <p>For a rounded tip, the contact theory of Johnson, Kendall and Roberts gives a pull-off force that grows with the tip's radius R. Split it into n tips of radius R/&radic;n covering the same area, and the total grows as &radic;n. The second line is Kendall's peeling law: the force P per width b needed to peel falls steeply as the angle &theta; rises, which is how a gecko lets go. W is the work of adhesion.</p>
+          </details>
+        </details>
+      </div>
+
+      <div class="controls">
+        <div class="controls-head"><p class="hnw-label">Change the variables</p><button type="button" class="hnw-link-btn" data-reset>Reset</button></div>
+        <div class="presets">
+          <button type="button" class="pill pill-sm is-active" data-preset='{"level":3,"rough":45,"gap":0.4}'>Painted wall</button>
+          <button type="button" class="pill pill-sm" data-preset='{"level":3,"rough":8,"gap":0.4}'>Glass</button>
+          <button type="button" class="pill pill-sm" data-preset='{"level":3,"rough":95,"gap":0.4}'>Rough stone</button>
+          <button type="button" class="pill pill-sm" data-preset='{"level":0,"rough":45,"gap":0.4}'>One stiff pad</button>
+        </div>
+        <label class="var" data-var="level"><span>Split level <span id="gk-level-name" class="hint"></span></span><span class="ctrl"><input class="num" type="number" value="3" min="0" max="4" step="1" /></span><input type="range" min="0" max="4" step="1" value="3" /></label>
         <label class="var" data-var="rough"><span>Surface roughness</span><span class="ctrl"><input class="num" type="number" value="45" min="0" max="100" step="1" /><span class="unit">%</span></span><input type="range" min="0" max="100" step="1" value="45" /></label>
-        <label class="var" data-var="gap"><span>Gap at each tip <i class="serif">D</i>, nanometres</span><span class="ctrl"><input class="num" type="number" value="0.4" min="0.2" max="2" step="0.1" /></span><input type="range" min="0.2" max="2" step="0.1" value="0.4" /></label>
-        <label class="var" data-var="angle"><span>Peel angle <i class="serif">&theta;</i></span><span class="ctrl"><input class="num" type="number" value="15" min="3" max="90" step="1" /><span class="unit">&deg;</span></span><input type="range" min="3" max="90" step="1" value="15" /></label>
+        <label class="var" data-var="gap"><span>Gap at each tip, nanometres</span><span class="ctrl"><input class="num" type="number" value="0.4" min="0.2" max="2" step="0.1" /></span><input type="range" min="0.2" max="2" step="0.1" value="0.4" /></label>
+        <label class="var" data-var="angle"><span>Peel angle</span><span class="ctrl"><input class="num" type="number" value="15" min="3" max="90" step="1" /><span class="unit">&deg;</span></span><input type="range" min="3" max="90" step="1" value="15" /></label>
       </div>
-    </div>
-
-    <div class="hnw-card">
-      <div class="lab-head"><p class="hnw-label">2 · The pattern</p></div>
-      <div class="stage"><canvas id="gk-split" aria-label="A toe pad split into hairs, pressed onto a rough surface"></canvas><span class="stage-tag" id="gk-tag"></span></div>
-      <div class="meter" aria-hidden="true"><i id="gk-meter"></i></div>
-      <p class="cap" id="gk-cap" aria-live="polite"></p>
-    </div>
-
-    <div class="hnw-card">
-      <div class="lab-head">
-        <p class="hnw-label">3 · How it lets go</p>
-        <div class="lab-btns"><button type="button" class="hnw-btn" id="gk-play">Pause</button><button type="button" class="hnw-btn" id="gk-replay">Replay</button></div>
-      </div>
-      <div class="stage"><canvas id="gk-peel" aria-label="A gecko toe peeling away from a surface"></canvas></div>
-      <p class="cap" id="gk-cap2" aria-live="polite"></p>
     </div>
   </div>
 </section>
 
-<style>
-  .muted-name { color: var(--t-aqua); font-size: 13.5px; }
-</style>
-
 <script>
-  import { canvas, loop, mathsLevels, controls, COLORS, fmt, reduceMotion, clamp, lerp } from "../../scripts/hnw-lab.js";
+  import { canvas, loop, views, controls, COLORS, MONO, fmt, reduceMotion, clamp, lerp } from "../../scripts/hnw-lab.js";
 
   const root = document.getElementById("lab-gecko");
-  mathsLevels(root);
   const ui = controls(root);
+  let tabsApi = null;
 
   const NAMES = ["one stiff pad", "toe ridges", "hairs", "split hairs", "spatula tips"];
   const TIPS = [1, 5, 20, 80, 320];
   const REACH = [0, 0.3, 0.6, 0.86, 1.02]; // how far a tip can bend down, as a share of the deepest dip
   const levelName = document.getElementById("gk-level-name");
-
-  // Panel 2: split contact on a rough surface.
   const cap = document.getElementById("gk-cap");
   const meter = document.getElementById("gk-meter");
   const tag = document.getElementById("gk-tag");
   const surf = (x, w, base, amp) => base - amp * (0.55 * Math.sin((x / w) * 19.5 + 1) + 0.3 * Math.sin((x / w) * 45.9 + 2.2) + 0.15 * Math.sin((x / w) * 107 + 0.4));
-  let state = { frac: 0, grip: 0 };
+
+  // View 1: split contact on a rough surface.
   let cv = { w: 0 };
   cv = canvas(document.getElementById("gk-split"), () => draw());
-
   function draw() {
     const { ctx, w, h } = cv;
     if (!w) return;
     const L = ui.get("level"), rough = ui.get("rough") / 100, D = ui.get("gap");
-    const base = h * 0.8, ampMax = h * 0.11, amp = Math.max(0.6, ampMax * rough);
-    const x0 = w * 0.1, x1 = w * 0.9;
+    const base = h * 0.82, ampMax = h * 0.11, amp = Math.max(0.6, ampMax * rough);
+    const x0 = w * 0.14, x1 = w * 0.86;
     let peak = Infinity, deep = -Infinity;
     for (let x = x0; x <= x1; x += 1) { const y = surf(x, w, base, amp); peak = Math.min(peak, y); deep = Math.max(deep, y); }
     const dip = Math.max(1, deep - peak);
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = COLORS.ink; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = COLORS.surface; ctx.fillRect(0, 0, w, h);
 
     // Surface.
     ctx.beginPath(); ctx.moveTo(0, h);
     for (let x = 0; x <= w; x += 2) ctx.lineTo(x, surf(x, w, base, amp));
     ctx.lineTo(w, h); ctx.closePath();
-    const g = ctx.createLinearGradient(0, base - ampMax, 0, h); g.addColorStop(0, "#3d6b74"); g.addColorStop(1, "#1a3a41");
+    const g = ctx.createLinearGradient(0, base - ampMax, 0, h); g.addColorStop(0, "#8b9a55"); g.addColorStop(1, COLORS.moss);
     ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = COLORS.aqua; ctx.lineWidth = 1.5; ctx.beginPath();
+    ctx.strokeStyle = COLORS.moss; ctx.lineWidth = 1.5; ctx.beginPath();
     for (let x = 0; x <= w; x += 2) { const y = surf(x, w, base, amp); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
     ctx.stroke();
 
-    const hairLen = L === 0 ? 0 : h * 0.34;
+    const hairLen = L === 0 ? 0 : h * 0.36;
     const padBottom = peak - hairLen;
     const padTop = h * 0.1;
     // Toe pad.
-    ctx.fillStyle = "#c9a35c";
+    ctx.fillStyle = COLORS.steel;
     ctx.beginPath(); ctx.roundRect(x0 - 6, padTop, x1 - x0 + 12, padBottom - padTop, [16, 16, L === 0 ? 4 : 10, L === 0 ? 4 : 10]); ctx.fill();
-    ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(x0 - 6, padBottom - 6, x1 - x0 + 12, 6);
+    ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.font = MONO; ctx.fillText("toe pad", x0 + 10, padTop + 20);
 
     let touching = 0, total = 0;
     if (L === 0) {
-      // A stiff pad touches only where the surface comes within a hair of its highest point.
-      ctx.fillStyle = COLORS.gold;
+      ctx.fillStyle = COLORS.coral;
       for (let x = x0; x <= x1; x += 2) { total++; if (surf(x, w, base, amp) - peak < 1.2) { touching++; ctx.fillRect(x - 1, peak - 2, 3, 4); } }
     } else {
-      // Branching hairs: each level splits the one above it.
       const n = TIPS[L];
       const reach = REACH[L] * dip + 0.5;
       const lvls = L;
@@ -146,28 +140,27 @@ import "../../styles/hnw-lab.css";
           const nx = x + (c - (kids - 1) / 2) * (span / kids);
           const ny = y + segLen;
           if (depth === lvls - 1) { tips.push({ x: nx, from: [x, y] }); continue; }
-          ctx.strokeStyle = `rgba(242, 204, 107, ${0.55 + depth * 0.1})`; ctx.lineWidth = lw[depth];
+          ctx.strokeStyle = `rgba(10, 69, 100, ${0.85 - depth * 0.1})`; ctx.lineWidth = lw[depth];
           ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x, y + segLen * 0.5, nx, ny); ctx.stroke();
           branch(nx, ny, depth + 1, span / kids);
         }
       };
-      branch((x0 + x1) / 2, padBottom, 0, (x1 - x0) * 1.0);
+      branch((x0 + x1) / 2, padBottom, 0, x1 - x0);
       for (const tp of tips) {
         total++;
         const ys = surf(tp.x, w, base, amp), gap = ys - peak;
         const hit = gap <= reach;
         const endY = hit ? ys - 0.5 : peak + reach;
-        ctx.strokeStyle = hit ? COLORS.gold : "rgba(242, 204, 107, 0.4)"; ctx.lineWidth = lw[Math.min(4, lvls - 1)] + (n < 30 ? 0.8 : 0);
+        ctx.strokeStyle = hit ? COLORS.deep : "rgba(10, 69, 100, 0.3)"; ctx.lineWidth = lw[Math.min(4, lvls - 1)] + (n < 30 ? 0.8 : 0);
         ctx.beginPath(); ctx.moveTo(tp.from[0], tp.from[1]); ctx.quadraticCurveTo(tp.from[0], (tp.from[1] + endY) / 2, tp.x, endY); ctx.stroke();
-        if (hit) { touching++; ctx.fillStyle = COLORS.coral; ctx.beginPath(); ctx.arc(tp.x, endY, n > 100 ? 1.6 : 2.6, 0, 7); ctx.fill(); }
+        if (hit) { touching++; ctx.fillStyle = COLORS.coral; ctx.beginPath(); ctx.arc(tp.x, endY, n > 100 ? 1.7 : 2.8, 0, 7); ctx.fill(); }
       }
     }
     const frac = total ? touching / total : 0;
     const gapF = Math.pow(0.4 / D, 3);
     const grip = frac * Math.sqrt(TIPS[L]) * gapF;
-    state = { frac, grip };
     levelName.textContent = `(${NAMES[L]})`;
-    tag.textContent = L === 0 ? "One pad" : `${TIPS[L]} tips`;
+    tag.textContent = L === 0 ? "One stiff pad" : `${TIPS[L]} tips, contact points in red`;
     meter.style.width = `${clamp((Math.log10(1 + grip * 10) / Math.log10(1 + 18 * 10)) * 100, 1, 100)}%`;
     const gripTxt = grip >= 10 ? fmt(grip) : grip >= 1 ? fmt(grip, 1) : fmt(grip, 2);
     let txt = L === 0
@@ -179,64 +172,63 @@ import "../../styles/hnw-lab.css";
   ui.onChange((name) => { if (name !== "angle") draw(); });
   draw();
 
-  // Panel 3: peeling. The toe lies flat, curls up from the tip, then plants again.
-  const pv = canvas(document.getElementById("gk-peel"));
+  // View 2: peeling. The toe lies flat, curls up from the tip, then plants again.
   const cap2 = document.getElementById("gk-cap2");
   const playBtn = document.getElementById("gk-play");
   let playing = !reduceMotion(), t = 0, manual = false;
   const CYCLE = 6;
+  let pv = { w: 0 };
+  pv = canvas(document.getElementById("gk-peel"), () => { if (!playing || manual) fromSlider(); });
   function peelAt(theta, detached) {
     const { ctx, w, h } = pv;
     if (!w) return;
-    const y0 = h * 0.7, xa = w * 0.12, xb = w * 0.82; // toe from heel (xa) to tip (xb)
+    const y0 = h * 0.72, xa = w * 0.14, xb = w * 0.78;
     const len = xb - xa, front = xb - detached * len * 0.62;
-    ctx.fillStyle = COLORS.ink; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#2d5660"; ctx.fillRect(0, y0, w, h - y0);
-    ctx.strokeStyle = COLORS.aqua; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.stroke();
-    // Attached part, with gripping hairs.
+    ctx.fillStyle = COLORS.surface; ctx.fillRect(0, 0, w, h);
+    const g = ctx.createLinearGradient(0, y0, 0, h); g.addColorStop(0, "#8b9a55"); g.addColorStop(1, COLORS.moss);
+    ctx.fillStyle = g; ctx.fillRect(0, y0, w, h - y0);
+    ctx.strokeStyle = COLORS.moss; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.stroke();
     const th = (theta * Math.PI) / 180;
-    const thick = h * 0.07;
-    ctx.fillStyle = "#c9a35c";
+    const thick = h * 0.075;
+    // Attached part, with gripping hairs.
+    ctx.fillStyle = COLORS.steel;
     ctx.beginPath(); ctx.roundRect(xa - 30, y0 - thick, front - xa + 30, thick, [12, 0, 0, 4]); ctx.fill();
-    ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 1;
+    ctx.strokeStyle = COLORS.coral; ctx.lineWidth = 1.2;
     for (let x = xa; x < front; x += 5) { ctx.beginPath(); ctx.moveTo(x, y0 - 2); ctx.lineTo(x + 2, y0); ctx.stroke(); }
     // Peeled part, rising at theta.
     const rest = xb - front + len * 0.1;
     const ex = front + Math.cos(th) * rest, ey = y0 - Math.sin(th) * rest;
     ctx.save(); ctx.translate(front, y0); ctx.rotate(-th);
-    ctx.fillStyle = "#c9a35c"; ctx.beginPath(); ctx.roundRect(0, -thick, rest, thick, [0, 12, 12, 0]); ctx.fill();
-    ctx.strokeStyle = "rgba(242, 204, 107, 0.45)"; for (let x = 6; x < rest; x += 5) { ctx.beginPath(); ctx.moveTo(x, -1); ctx.lineTo(x + 2, 3); ctx.stroke(); }
+    ctx.fillStyle = COLORS.steel; ctx.beginPath(); ctx.roundRect(0, -thick, rest, thick, [0, 12, 12, 0]); ctx.fill();
+    ctx.strokeStyle = "rgba(10, 69, 100, 0.45)"; for (let x = 6; x < rest; x += 5) { ctx.beginPath(); ctx.moveTo(x, -1); ctx.lineTo(x + 2, 3); ctx.stroke(); }
     ctx.restore();
-    // Peel front glow.
-    ctx.fillStyle = COLORS.coral; ctx.beginPath(); ctx.arc(front, y0, 4, 0, 7); ctx.fill();
-    // Force needed, Kendall: relative to peeling straight up (90 degrees).
+    ctx.fillStyle = COLORS.coral; ctx.beginPath(); ctx.arc(front, y0, 4.5, 0, 7); ctx.fill();
+    // Force needed (Kendall), relative to peeling straight up.
     const ratio = 1 / (1 - Math.cos(th));
     const arrow = clamp(Math.log10(ratio + 1) * h * 0.18, 18, h * 0.45);
     const ax = ex + Math.cos(th) * 6, ay = ey - Math.sin(th) * 6;
     const bx = ax + Math.cos(th) * arrow, by = ay - Math.sin(th) * arrow;
-    ctx.strokeStyle = COLORS.mint; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
-    ctx.save(); ctx.translate(bx, by); ctx.rotate(-th); ctx.fillStyle = COLORS.mint; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-4, -6); ctx.lineTo(-4, 6); ctx.closePath(); ctx.fill(); ctx.restore();
-    // Angle arc.
-    ctx.strokeStyle = COLORS.soft; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(front, y0, 28, -th, 0); ctx.stroke();
-    ctx.fillStyle = COLORS.soft; ctx.font = "12px 'IBM Plex Sans', sans-serif"; ctx.fillText(`${Math.round(theta)}°`, front + 32, y0 - 6);
+    ctx.strokeStyle = COLORS.web; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(-th); ctx.fillStyle = COLORS.web; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-4, -6); ctx.lineTo(-4, 6); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.fillStyle = COLORS.web; ctx.font = MONO; ctx.fillText("pull needed", bx + 8, by);
+    ctx.strokeStyle = COLORS.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(front, y0, 30, -th, 0); ctx.stroke();
+    ctx.fillStyle = COLORS.charcoal; ctx.fillText(`${Math.round(theta)}\u00b0`, front + 34, y0 - 8);
     const word = theta < 30 ? "holds tight" : theta < 60 ? "starts to let go" : "lets go easily";
-    cap2.innerHTML = `At <b>${Math.round(theta)}°</b> peeling takes <b>${ratio >= 10 ? fmt(ratio) : fmt(ratio, 1)} times</b> the force needed straight up, so the toe ${word}. A gecko releases by curling its toes up from the tip, and single hairs let go once they pass about 30°.`;
+    cap2.innerHTML = `At <b>${Math.round(theta)}\u00b0</b> peeling takes <b>${ratio >= 10 ? fmt(ratio) : fmt(ratio, 1)} times</b> the pull needed straight up, so the toe ${word}. A gecko releases by curling its toes up from the tip, and single hairs let go once they pass about 30\u00b0.`;
   }
+  const fromSlider = () => { const a = ui.get("angle"); peelAt(a, clamp((a - 6) / 82, 0, 1)); };
   loop(pv.ctx.canvas, (dt) => {
     if (playing && !manual) {
       t = (t + dt) % CYCLE;
       const u = t / CYCLE;
-      // 0 to 0.25 flat, 0.25 to 0.65 curl up, 0.65 to 0.8 hold, 0.8 to 1 plant again.
       const e = (x) => x * x * (3 - 2 * x);
       const k = u < 0.25 ? 0 : u < 0.65 ? e((u - 0.25) / 0.4) : u < 0.8 ? 1 : 1 - e((u - 0.8) / 0.2);
       peelAt(lerp(6, 88, k), k);
     }
   });
-  const fromSlider = () => { const a = ui.get("angle"); peelAt(a, clamp((a - 6) / 82, 0, 1)); };
-  ui.onChange((name) => { if (name === "angle") { manual = true; playing = false; playBtn.textContent = "Play"; fromSlider(); } });
+  ui.onChange((name) => { if (name === "angle") { manual = true; playing = false; playBtn.textContent = "Play"; tabsApi && tabsApi.set("peel"); fromSlider(); } });
   playBtn.textContent = playing ? "Pause" : "Play";
   playBtn.addEventListener("click", () => { manual = false; playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; });
   document.getElementById("gk-replay").addEventListener("click", () => { manual = false; t = 0; playing = true; playBtn.textContent = "Pause"; });
-  if (!playing) fromSlider();
-  new ResizeObserver(() => { if (!playing || manual) fromSlider(); }).observe(pv.ctx.canvas);
+  tabsApi = views(root, (v) => { if (v === "peel" && (!playing || manual)) requestAnimationFrame(fromSlider); if (v === "split") requestAnimationFrame(draw); });
 </script>

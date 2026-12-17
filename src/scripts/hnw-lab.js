@@ -1,9 +1,13 @@
 // Shared helpers for the How Nature Works explainers.
 
+// Learn Biomimicry palette (BRAND.md), for drawing on light stages.
 export const COLORS = {
-  gold: "#f2cc6b", amber: "#f5b23a", coral: "#ee8a6a", aqua: "#a8dadc", mint: "#9fdcc0",
-  cream: "#f4efe4", ink: "#11282d", soft: "rgba(255,255,255,0.55)", faint: "rgba(255,255,255,0.12)",
+  deep: "#0A4564", steel: "#33668A", sky: "#87BAD9", aqua: "#A8DADC", web: "#3498DB",
+  moss: "#576E3D", olive: "#808F42", ochre: "#B0A64C", amber: "#F5B23A",
+  berry: "#891236", rose: "#CF4257", coral: "#FF6362", charcoal: "#231F20",
+  surface: "#F3F7FA", muted: "#5E6A72", line: "#E1E8ED", faint: "rgba(10,69,100,0.12)",
 };
+export const MONO = "11px 'IBM Plex Mono', ui-monospace, monospace";
 
 export const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -43,15 +47,19 @@ export function loop(el, frame) {
   return { start, stop };
 }
 
-// Basic / Mid / Pro: show the [data-show] blocks for the chosen level.
-export function mathsLevels(root) {
-  const btns = [...root.querySelectorAll("[data-level]")];
-  const set = (lvl) => {
-    btns.forEach((b) => { b.classList.toggle("is-on", b.dataset.level === lvl); b.setAttribute("aria-pressed", String(b.dataset.level === lvl)); });
-    root.querySelectorAll("[data-show]").forEach((el) => { el.hidden = !el.dataset.show.split(" ").includes(lvl); });
+// Two views on one stage. Buttons with [data-view] show the matching [data-pane]
+// and any [data-for] action buttons; onChange(view) runs after each switch.
+export function views(root, onChange) {
+  const tabs = [...root.querySelectorAll("[data-view]")];
+  const set = (v) => {
+    tabs.forEach((t) => { const on = t.dataset.view === v; t.classList.toggle("is-active", on); t.setAttribute("aria-selected", String(on)); });
+    root.querySelectorAll("[data-pane]").forEach((el) => { el.hidden = el.dataset.pane !== v; });
+    root.querySelectorAll("[data-for]").forEach((el) => { el.hidden = el.dataset.for !== v; });
+    onChange && onChange(v);
   };
-  btns.forEach((b) => b.addEventListener("click", () => set(b.dataset.level)));
-  set("basic");
+  tabs.forEach((t) => t.addEventListener("click", () => set(t.dataset.view)));
+  set(tabs[0].dataset.view);
+  return { set };
 }
 
 // Sliders paired with number boxes. Returns { get(name), set(values), onChange(fn) }.
@@ -87,10 +95,10 @@ export function controls(root) {
   };
   root.querySelector("[data-reset]")?.addEventListener("click", () => {
     api.reset();
-    root.querySelectorAll(".presets .hnw-chip").forEach((c, i) => c.classList.toggle("is-on", i === 0));
+    root.querySelectorAll(".presets [data-preset]").forEach((c, i) => c.classList.toggle("is-active", i === 0));
   });
-  root.querySelectorAll(".presets .hnw-chip[data-preset]").forEach((chip) => chip.addEventListener("click", () => {
-    root.querySelectorAll(".presets .hnw-chip").forEach((c) => c.classList.toggle("is-on", c === chip));
+  root.querySelectorAll(".presets [data-preset]").forEach((chip) => chip.addEventListener("click", () => {
+    root.querySelectorAll(".presets [data-preset]").forEach((c) => c.classList.toggle("is-active", c === chip));
     api.set(JSON.parse(chip.dataset.preset));
   }));
   return api;
